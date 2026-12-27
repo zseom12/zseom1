@@ -762,7 +762,7 @@
       <div class="console-wrap">
         <div class="tabs" role="tablist">
           <button class="tab-btn active" data-tab="upload">1. 업로드</button>
-          <button class="tab-btn" data-tab="guard" disabled>2. 가드</button>
+          <button class="tab-btn" data-tab="guard" disabled>2. 화질확인</button>
           <button class="tab-btn" data-tab="report" disabled>3. 리포트</button>
           <button class="tab-btn" data-tab="compare">4. 비교</button>
         </div>
@@ -813,7 +813,7 @@
               </div>
               <div class="sample-body">
                 <h3>후보 C · 흐린 캡처본</h3>
-                <p>결제 전 0원 화질 가드가 오독·환불을 미리 막는 화면 테스트</p>
+                <p>흐린 사진을 올렸을 때 결제 전에 무료로 막아 주는 화면 테스트</p>
               </div>
             </button>
           </div>
@@ -894,7 +894,7 @@
         </div>
         <div class="step-card">
           <div class="step-num">2</div>
-          <h3>0원 화질 가드 통과</h3>
+          <h3>무료 화질 확인</h3>
           <p>X·W 기호가 안 보일 만큼 흐리면 결제 전에 무료로 막아 오독과 환불 스트레스를 줄여요.</p>
         </div>
         <div class="step-card">
@@ -950,7 +950,7 @@
       <div class="faq-list">
         <details class="faq" open>
           <summary>흐린 캡처본을 올리면 결제되나요?</summary>
-          <p>아니요. 1단계 무료 가드(0원)에서 해상도와 기호 선명도를 먼저 확인해, X·W 기호가 뭉개진 사진은 결제 버튼 자체가 열리지 않도록 막아 둡니다.</p>
+          <p>아니요. 1단계 무료 화질 확인에서 해상도와 기호 선명도를 먼저 점검해서, X·W 기호가 뭉개진 사진은 결제 버튼 자체가 열리지 않도록 막아 둡니다.</p>
         </details>
         <details class="faq">
           <summary>무료 챗GPT에 물어보는 것과 뭐가 다른가요?</summary>
@@ -1081,7 +1081,7 @@
       const el = document.getElementById('tab-guard');
       if (!s.guardOk) {
         el.innerHTML = `
-          <h2 class="panel-title">0원 화질 가드 결과 · 결제 차단됨</h2>
+          <h2 class="panel-title">사진이 흐려서 결제하지 않았어요</h2>
           <p class="panel-sub">오독으로 인한 잘못된 구매와 환불 스트레스를 막기 위해 결제를 열지 않았어요.</p>
           <div class="guard-banner danger">
             <img src="${s.img}" alt="${s.name}" />
@@ -1099,7 +1099,7 @@
       }
 
       el.innerHTML = `
-        <h2 class="panel-title">0원 화질 가드 통과</h2>
+        <h2 class="panel-title">사진 화질 확인 완료</h2>
         <p class="panel-sub">정밀 판독 전에 1차 선명도 확인이 끝났어요. 원하는 플랜을 선택해 리포트를 열어 보세요.</p>
         <div class="guard-banner ok">
           <img src="${s.img}" alt="${s.name}" />
@@ -1235,7 +1235,7 @@
       const file = e.target.files[0];
       if (!file) return;
       if (file.size < 45 * 1024) {
-        toast('저용량 이미지라 0원 화질 가드 샘플로 보여드려요.');
+        toast('저용량 이미지라 흐린 사진 차단 화면으로 보여드려요.');
         openSample('blur');
       } else {
         toast('체험판에서는 쏘렌토 샘플 흐름으로 보여드려요.');

@@ -21,13 +21,14 @@ from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from rules import RepairItem, build_dealer_questions, build_negotiation_note, classify_repairs
 
 BASE_DIR = Path(__file__).resolve().parent
 
-app = FastAPI(title="중고차 기록부 팩폭 API", version="0.1.0")
+app = FastAPI(title="중고차 기록부 팩폭 API", version="0.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[os.getenv("ALLOWED_ORIGIN", "*")],
@@ -35,6 +36,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+ASSETS_DIR = BASE_DIR / "web" / "assets"
+if ASSETS_DIR.exists():
+    app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 
 @app.get("/")

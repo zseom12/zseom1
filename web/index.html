@@ -1,895 +1,1296 @@
 <!doctype html>
-<html lang="ko" data-wide>
+<html lang="ko">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>중고차 기록부 팩폭</title>
+  <title>중고차 기록부 팩폭 — 별지 제82호 기준 AI 정밀 판독</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
   <style>
     :root {
-      --ground: #F6F7F9;
-      --card: #FFFFFF;
-      --fill: #F3F4F6;
-      --text: #111214;
-      --quiet: #6B7078;
-      --faint: #9AA0A8;
-      --key: #111214;
-      --on-key: #FFFFFF;
-      --red: #D92D20;
-      --red-bg: rgba(217, 45, 32, 0.10);
-      --amber: #B54708;
-      --amber-bg: rgba(181, 71, 8, 0.10);
-      --green: #067647;
-      --green-bg: rgba(6, 118, 71, 0.10);
-      --shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+      --bg: #0b0d14;
+      --bg-2: #101420;
+      --card: rgba(20, 24, 38, 0.88);
+      --card-solid: #141826;
+      --card-soft: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-gold: rgba(245, 185, 66, 0.45);
+      --text: #f3f5fa;
+      --muted: #9aa3b8;
+      --gold: #f5b942;
+      --gold-2: #e3941c;
+      --gold-soft: rgba(245, 185, 66, 0.14);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --radius: 20px;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --ground: #101114;
-        --card: #1B1D22;
-        --fill: rgba(255, 255, 255, 0.08);
-        --text: #F4F5F7;
-        --quiet: #B6BAC4;
-        --faint: #7E8490;
-        --key: #F4F5F7;
-        --on-key: #111214;
-        --red: #F97066;
-        --red-bg: rgba(249, 112, 102, 0.16);
-        --amber: #FDB022;
-        --amber-bg: rgba(253, 176, 34, 0.16);
-        --green: #32D583;
-        --green-bg: rgba(50, 213, 131, 0.16);
-      }
-    }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      background: var(--ground);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      background:
+        radial-gradient(900px 520px at 50% -60px, rgba(245, 185, 66, 0.14), transparent 70%),
+        radial-gradient(650px 420px at 15% 18%, rgba(56, 86, 168, 0.12), transparent 65%),
+        radial-gradient(650px 420px at 85% 24%, rgba(245, 158, 11, 0.07), transparent 65%),
+        var(--bg);
       color: var(--text);
-      font-family: Pretendard, system-ui, -apple-system, sans-serif;
-      font-variant-numeric: tabular-nums;
-      word-break: keep-all;
-      overflow-wrap: break-word;
-      -webkit-tap-highlight-color: transparent;
-      line-height: 1.5;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
     }
-    .wrap {
-      max-width: 600px;
+
+    /* Top notice strip */
+    .top-strip {
+      background: linear-gradient(90deg, #1b160d, #2a2010, #1b160d);
+      border-bottom: 1px solid rgba(245, 185, 66, 0.22);
+      color: #f7d996;
+      text-align: center;
+      font-size: 12.5px;
+      padding: 8px 14px;
+      font-weight: 500;
+    }
+    .top-strip a { color: #ffd475; text-decoration: none; font-weight: 700; margin-left: 6px; }
+    .top-strip a:hover { text-decoration: underline; }
+
+    /* Sticky glass header */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(11, 13, 20, 0.78);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .nav-inner {
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 16px 16px calc(44px + env(safe-area-inset-bottom));
+      padding: 13px 20px;
       display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .header {
-      padding: 4px 2px 0;
-      display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
-    h1 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      text-wrap: balance;
-    }
-    .sub {
-      margin: 4px 0 0;
-      font-size: 13px;
-      color: var(--quiet);
-    }
-    .pill {
-      flex-shrink: 0;
-      background: var(--fill);
-      color: var(--quiet);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    /* Navigation tabs */
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      background: var(--card);
-      padding: 5px;
-      border-radius: 14px;
-    }
-    .step-btn {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--quiet);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      min-height: 36px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: transform 120ms ease-out, background 150ms ease-out;
-    }
-    .step-btn.active {
-      background: var(--key);
-      color: var(--on-key);
-    }
-    .step-btn:disabled { opacity: 0.4; cursor: default; }
-    .step-btn:active:not(:disabled) { transform: scale(0.97); }
-
-    .card {
-      background: var(--card);
-      border-radius: 20px;
-      padding: 18px;
+    .brand {
       display: flex;
-      flex-direction: column;
-      gap: 13px;
-    }
-    .card h2 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.015em;
-    }
-    .card p { margin: 0; font-size: 14px; color: var(--quiet); }
-
-    .upload-box {
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 124px;
-      padding: 18px;
-      background: var(--fill);
-      border-radius: 14px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 120ms ease-out;
-    }
-    .upload-box:active { transform: scale(0.985); }
-    .upload-box input { display: none; }
-    .upload-title { font-size: 15px; font-weight: 700; color: var(--text); }
-    .upload-meta { font-size: 12px; color: var(--quiet); }
-
-    .sample-list { display: flex; flex-direction: column; gap: 8px; }
-    .sample-item {
-      appearance: none;
-      border: 0;
-      width: 100%;
-      text-align: left;
-      background: var(--fill);
+      gap: 10px;
+      text-decoration: none;
       color: var(--text);
-      font: inherit;
-      padding: 13px 14px;
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      cursor: pointer;
-      min-height: 44px;
-      transition: transform 120ms ease-out;
     }
-    .sample-item:active { transform: scale(0.98); }
-    .sample-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .sample-name { font-size: 14px; font-weight: 800; }
-    .sample-desc { font-size: 12px; color: var(--quiet); }
-
-    .tag {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      flex-shrink: 0;
+    .brand-icon {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      display: grid; place-items: center;
+      color: #14120c;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 4px 18px rgba(245, 185, 66, 0.35);
     }
-    .tag.red { background: var(--red-bg); color: var(--red); }
-    .tag.amber { background: var(--amber-bg); color: var(--amber); }
-    .tag.green { background: var(--green-bg); color: var(--green); }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
 
-    .guard-box {
-      background: var(--amber-bg);
-      color: var(--amber);
-      border-radius: 12px;
-      padding: 12px 14px;
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      color: #c8d0e0;
+      text-decoration: none;
       font-size: 13px;
       font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: background 0.18s, color 0.18s;
     }
-    .notice {
-      background: var(--fill);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 12px;
-      color: var(--quiet);
-      line-height: 1.55;
+    .nav-links a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .nav-cta {
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid rgba(245, 185, 66, 0.42);
+      color: #ffd578 !important;
+      padding: 7px 14px !important;
+    }
+    .nav-cta:hover { background: rgba(245, 185, 66, 0.25) !important; }
+
+    @media (max-width: 680px) {
+      .nav-links a.hide-sm { display: none; }
+      .nav-inner { padding: 11px 16px; }
     }
 
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    /* Layout container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 18px;
     }
-    .metric {
-      background: var(--fill);
-      border-radius: 14px;
-      padding: 13px 8px;
+
+    /* Hero */
+    .hero {
       text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      padding: 46px 0 26px;
     }
-    .metric-label { font-size: 11px; color: var(--quiet); }
-    .metric-val { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-    .metric-val.red { color: var(--red); }
-    .metric-val.amber { color: var(--amber); }
-    .metric-val.green { color: var(--green); }
-
-    .plan-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .plan-card {
-      appearance: none;
-      border: 2px solid transparent;
-      background: var(--fill);
-      color: var(--text);
-      font: inherit;
-      text-align: left;
-      border-radius: 14px;
-      padding: 14px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      cursor: pointer;
-    }
-    .plan-card.selected {
-      border-color: var(--key);
-      background: var(--card);
-    }
-    .plan-name { font-size: 13px; font-weight: 800; }
-    .plan-price { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-    .plan-sub { font-size: 11px; color: var(--quiet); }
-
-    .btn {
-      appearance: none;
-      border: 0;
-      width: 100%;
-      min-height: 48px;
-      border-radius: 14px;
-      background: var(--key);
-      color: var(--on-key);
-      font: inherit;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
+    .eyebrow {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      transition: transform 120ms ease-out;
-    }
-    .btn:active { transform: scale(0.975); }
-    .btn.secondary {
-      background: var(--fill);
-      color: var(--text);
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(245, 185, 66, 0.10);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      color: #ffd475;
+      font-size: 12px;
       font-weight: 700;
-      min-height: 44px;
-      font-size: 14px;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
     }
-
-    .agree-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--quiet);
-      cursor: pointer;
+    .hero h1 {
+      font-size: clamp(30px, 5.2vw, 48px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.22;
+      margin-bottom: 14px;
     }
-    .agree-row input {
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      margin-top: 1px;
-      flex-shrink: 0;
-      border: 1.5px solid var(--quiet);
-      border-radius: 5px;
-      background: transparent;
-      cursor: pointer;
+    .hero h1 .gold-text {
+      background: linear-gradient(95deg, #ffe08a 0%, #f5b942 48%, #e58e1c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
-    .agree-row input:checked {
-      background: var(--key);
-      border-color: var(--key);
-      box-shadow: inset 0 0 0 3px var(--card);
-    }
-
-    .kv-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 10px 12px;
-      background: var(--fill);
-      border-radius: 12px;
-      font-size: 13px;
-    }
-    .kv-k { color: var(--quiet); flex-shrink: 0; }
-    .kv-v { font-weight: 700; text-align: right; color: var(--text); }
-    .kv-v.missing { color: var(--amber); }
-
-    .q-card {
-      background: var(--fill);
-      border-radius: 14px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .q-head {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      cursor: pointer;
-    }
-    .q-check {
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      margin-top: 1px;
-      flex-shrink: 0;
-      border: 1.5px solid var(--quiet);
-      border-radius: 6px;
-      background: var(--card);
-      cursor: pointer;
-    }
-    .q-check:checked {
-      background: var(--key);
-      border-color: var(--key);
-      box-shadow: inset 0 0 0 3px var(--card);
-    }
-    .q-title { font-size: 14px; font-weight: 800; line-height: 1.45; }
-    .q-title.done { text-decoration: line-through; color: var(--quiet); }
-    .q-meta { font-size: 12px; color: var(--quiet); padding-left: 30px; }
-    .q-memo {
-      width: 100%;
-      border: 0;
-      background: var(--card);
-      color: var(--text);
-      font: inherit;
-      font-size: 13px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      outline: none;
-    }
-    .q-memo:focus { box-shadow: 0 0 0 2px var(--key); }
-
-    .compare-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      min-width: 0;
-    }
-    .cmp-col {
-      background: var(--fill);
-      border-radius: 12px;
-      padding: 12px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
-      text-align: center;
-      min-width: 0;
-    }
-    .cmp-col strong { font-size: 13px; }
-    .cmp-val { font-weight: 800; font-size: 13px; }
-
-    .script-box {
-      background: var(--fill);
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 14px;
+    .hero-desc {
+      max-width: 560px;
+      margin: 0 auto 22px;
+      color: #b4bdd0;
+      font-size: 15.5px;
       line-height: 1.6;
     }
-    .ext-link {
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+    .feature-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #dfe5f2;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* Hero X-Ray image frame */
+    .hero-visual {
+      position: relative;
+      max-width: 780px;
+      margin: 0 auto -22px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 185, 66, 0.22);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 80px rgba(245, 185, 66, 0.10);
+      background: #0b0d14;
+    }
+    .hero-visual img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      object-fit: cover;
+    }
+    .hero-visual::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 58%, rgba(11, 13, 20, 0.92) 100%);
+      pointer-events: none;
+    }
+    .hero-caption {
+      position: absolute;
+      bottom: 14px;
+      left: 18px;
+      right: 18px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #e4e9f5;
+    }
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(11, 13, 20, 0.72);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: #ffd578;
+    }
+    .live-dot::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    /* Main interactive console card */
+    .console-wrap {
+      position: relative;
+      z-index: 5;
+      max-width: 780px;
+      margin: 0 auto 56px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    @media (max-width: 560px) {
+      .console-wrap { padding: 16px; border-radius: 20px; }
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 22px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #8f99b2;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #14120c;
+      box-shadow: 0 4px 16px rgba(245, 185, 66, 0.3);
+    }
+    .tab-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .panel-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .panel-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+
+    /* Dropzone */
+    .dropzone {
+      display: block;
+      border: 1.5px dashed rgba(245, 185, 66, 0.42);
+      border-radius: 18px;
+      padding: 28px 18px;
+      text-align: center;
+      cursor: pointer;
+      background: radial-gradient(circle at 50% 0%, rgba(245, 185, 66, 0.08), transparent 72%), rgba(255,255,255,0.02);
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      margin-bottom: 22px;
+    }
+    .dropzone:hover {
+      border-color: var(--gold);
+      background: radial-gradient(circle at 50% 0%, rgba(245, 185, 66, 0.14), transparent 72%), rgba(255,255,255,0.03);
+      transform: translateY(-1px);
+    }
+    .dropzone input { display: none; }
+    .dz-icon {
+      width: 48px; height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      display: grid; place-items: center;
+      font-size: 22px;
+    }
+    .dz-title { font-size: 15.5px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .dz-sub { font-size: 12.5px; color: var(--muted); }
+
+    /* Sample visual grid */
+    .sample-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #c8d0e2;
+      margin-bottom: 12px;
+    }
+    .sample-label span { color: var(--gold); font-weight: 600; }
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 640px) {
+      .sample-grid { grid-template-columns: 1fr; }
+    }
+    .sample-card {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: #171c2c;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .sample-card:hover {
+      border-color: var(--border-gold);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .sample-thumb {
+      position: relative;
+      height: 132px;
+      overflow: hidden;
+      background: #101420;
+    }
+    .sample-thumb img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+    .sample-card:hover .sample-thumb img { transform: scale(1.05); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .sample-thumb .badge {
+      position: absolute;
+      top: 10px; right: 10px;
+      backdrop-filter: blur(8px);
+    }
+    .badge.ok { background: var(--ok-soft); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }
+    .badge.warn { background: var(--warn-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+    .badge.danger { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(248,113,113,0.45); }
+    .sample-body { padding: 12px 13px 14px; }
+    .sample-body h3 { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .sample-body p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    .why-bar {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 12.5px;
+      color: #c5cde0;
+    }
+    .why-bar strong { color: #ffd475; }
+
+    /* Guard & Pricing */
+    .guard-banner {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .guard-banner.ok { background: var(--ok-soft); border-color: rgba(52, 211, 153, 0.4); }
+    .guard-banner.danger { background: var(--danger-soft); border-color: rgba(248, 113, 113, 0.4); }
+    .guard-banner img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+    .guard-banner h3 { font-size: 15.5px; font-weight: 800; margin-bottom: 2px; }
+    .guard-banner p { font-size: 12.5px; color: #dbe2f0; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      text-align: center;
+    }
+    .stat-box .label { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+    .stat-box .val { font-size: 18px; font-weight: 900; color: #fff; }
+    .stat-box .val.gold { color: var(--gold); }
+    .stat-box .val.danger { color: var(--danger); }
+    .stat-box .val.ok { color: var(--ok); }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .price-card {
+      position: relative;
+      border: 1.5px solid var(--border);
+      background: #171c2c;
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .price-card.selected {
+      border-color: var(--gold);
+      background: linear-gradient(160deg, rgba(245, 185, 66, 0.14), rgba(23, 28, 44, 0.95));
+      box-shadow: 0 0 0 1px rgba(245,185,66,0.25);
+    }
+    .rec-tag {
+      position: absolute;
+      top: -10px; right: 14px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-2));
+      color: #14120c;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .price-card .plan-name { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .price-card .plan-price { font-size: 23px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+    .price-card .plan-price small { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+    .price-card .plan-desc { font-size: 12px; color: var(--muted); }
+
+    .consent-box {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: #c5cde0;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .consent-box input { margin-top: 2px; accent-color: var(--gold); }
+
+    .cta-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      color: #18130a;
+      background: linear-gradient(95deg, #ffe08a 0%, #f5b942 52%, #e3941c 100%);
+      box-shadow: 0 8px 26px rgba(245, 185, 66, 0.30);
+      transition: transform 0.14s, opacity 0.18s;
+    }
+    .cta-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .cta-btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+
+    .ghost-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: #dbe2f0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .ghost-btn:hover { border-color: var(--border-gold); color: #fff; }
+
+    /* Report */
+    .report-hero {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 13px 14px;
-      background: var(--fill);
-      border-radius: 12px;
-      color: var(--text);
-      text-decoration: none;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .report-hero-left { display: flex; align-items: center; gap: 12px; }
+    .report-hero img { width: 66px; height: 66px; border-radius: 12px; object-fit: cover; }
+    .report-hero h3 { font-size: 16.5px; font-weight: 800; }
+    .report-hero p { font-size: 12.5px; color: var(--muted); }
+
+    .section-h {
       font-size: 14px;
-      font-weight: 700;
-      min-height: 44px;
-    }
-    .ext-sub { font-size: 12px; color: var(--quiet); font-weight: 400; }
-
-    .footer {
-      font-size: 11px;
-      color: var(--quiet);
-      line-height: 1.6;
-      padding: 4px 4px 0;
-    }
-
-    .hidden { display: none !important; }
-
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.48);
+      font-weight: 800;
+      color: #ffd578;
+      margin: 18px 0 10px;
       display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
-      z-index: 30;
+      align-items: center;
+      gap: 6px;
     }
-    .sheet {
+    .item-list { display: grid; gap: 8px; }
+    .repair-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      font-size: 13px;
+    }
+    .repair-item .part { font-weight: 800; color: #fff; }
+    .repair-item .note { font-size: 12px; color: var(--muted); }
+
+    .q-list { display: grid; gap: 10px; }
+    .q-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 13px;
+      padding: 12px 14px;
+    }
+    .q-row { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .q-row input { margin-top: 3px; accent-color: var(--gold); }
+    .q-memo {
       width: 100%;
-      max-width: 560px;
-      background: var(--card);
-      border-radius: 22px;
-      padding: 20px 18px;
-      box-shadow: var(--shadow);
+      margin-top: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: #f0f3fa;
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .q-memo:focus { outline: none; border-color: var(--gold); }
+
+    .nego-box {
+      background: linear-gradient(160deg, rgba(245, 185, 66, 0.12), rgba(20, 24, 38, 0.9));
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      color: #f7e6bd;
+      white-space: pre-line;
+      margin-bottom: 10px;
+    }
+
+    /* Compare table */
+    .cmp-scroll { overflow-x: auto; }
+    table.cmp {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 520px;
+    }
+    table.cmp th, table.cmp td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      text-align: left;
+      vertical-align: top;
+    }
+    table.cmp th {
+      color: #ffd578;
+      font-weight: 800;
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* Editorial sections below (천기각 style) */
+    .section {
+      padding: 46px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .section-divider-title {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+    .section-divider-title::before,
+    .section-divider-title::after {
+      content: '';
+      height: 1px;
+      width: 60px;
+      background: linear-gradient(90deg, transparent, rgba(245,185,66,0.55), transparent);
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 680px) { .steps-grid { grid-template-columns: 1fr; } }
+    .step-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+    }
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245,185,66,0.45);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+    .step-card h3 { font-size: 15.5px; font-weight: 800; margin-bottom: 6px; }
+    .step-card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    .codes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
     }
-    .pay-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .pay-opt {
-      appearance: none;
-      border: 0;
-      background: var(--fill);
-      color: var(--text);
-      font: inherit;
+    @media (max-width: 680px) { .codes-grid { grid-template-columns: repeat(2, 1fr); } }
+    .code-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .code-letter {
+      display: inline-grid;
+      place-items: center;
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+    .code-letter.danger { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(248,113,113,0.4); }
+    .code-letter.warn { background: var(--warn-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    .code-letter.ok { background: var(--ok-soft); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4); }
+    .code-card h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 4px; }
+    .code-card p { font-size: 12px; color: var(--muted); }
+
+    /* FAQ accordion */
+    .faq-list { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
+    details.faq {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 18px;
+    }
+    details.faq summary {
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.faq summary::after { content: '▾'; color: var(--gold); font-size: 15px; transition: transform 0.2s; }
+    details.faq[open] summary::after { transform: rotate(180deg); }
+    details.faq p { margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: rgba(7, 9, 14, 0.85);
+      padding: 30px 18px 42px;
+      color: #7f89a3;
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.7;
+    }
+    footer strong { color: #b8c2d8; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1f2538;
+      border: 1px solid var(--border-gold);
+      color: #fff;
       font-size: 13px;
       font-weight: 700;
-      min-height: 46px;
-      border-radius: 12px;
-      cursor: pointer;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 99;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
-    .pay-opt.selected { background: var(--key); color: var(--on-key); }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="header">
-      <div>
-        <h1>중고차 기록부 팩폭</h1>
-        <p class="sub">법정 서류(별지 제82호) 기준 · 1분 정리 + 딜러 앞 질문 체크</p>
-      </div>
-      <span class="pill">v2 데모</span>
-    </div>
+  <div class="top-strip">
+    자동차관리법 별지 제82호 기준 · 흐린 기록부 사진은 결제 전 0원 자동 차단
+    <a href="#analyzer">바로 진단하기 →</a>
+  </div>
 
-    <div class="steps" role="tablist">
-      <button class="step-btn active" id="tab1" onclick="goStep(1)">업로드</button>
-      <button class="step-btn" id="tab2" onclick="goStep(2)" disabled>무료 가드</button>
-      <button class="step-btn" id="tab3" onclick="goStep(3)" disabled>리포트</button>
-      <button class="step-btn" id="tab4" onclick="goStep(4)">3대 비교</button>
-    </div>
-
-    <!-- STEP 1: UPLOAD -->
-    <section id="step1" class="card">
-      <div>
-        <h2>성능점검기록부 사진 올리기</h2>
-        <p>무료 1차 점검(선명도·핵심 기호)은 비용 없이 먼저 열립니다.</p>
-      </div>
-
-      <label class="upload-box">
-        <input type="file" id="fileInput" accept="image/*" multiple />
-        <span class="upload-title" id="uploadTitle">기록부 사진 선택 (앞·뒷면)</span>
-        <span class="upload-meta">차량번호·이름은 가리셔도 됩니다 · 체험판은 기기 안에서 샘플로 동작</span>
-      </label>
-
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <p style="font-size:13px; font-weight:700; color:var(--text);">바로 눌러 보는 실제 유형 샘플</p>
-        <div class="sample-list">
-          <button class="sample-item" onclick="runSample('trap')">
-            <div class="sample-top">
-              <span class="sample-name">후보 A · 2021 쏘렌토 (골격 수리 포함)</span>
-              <span class="tag red">주의 3건</span>
-            </div>
-            <span class="sample-desc">외판 2곳 X + 리어패널 W(판금·용접) + 로커커버 미세누유</span>
-          </button>
-          <button class="sample-item" onclick="runSample('clean')">
-            <div class="sample-top">
-              <span class="sample-name">후보 B · 2022 아반떼 (단순교환 1곳)</span>
-              <span class="tag green">양호</span>
-            </div>
-            <span class="sample-desc">사고이력 없음 · 프론트휀더(우) X · 누유 없음</span>
-          </button>
-          <button class="sample-item" onclick="runSample('blurry')">
-            <div class="sample-top">
-              <span class="sample-name">후보 C · 흐린 캡처본 (결제 차단 테스트)</span>
-              <span class="tag amber">재촬영 필요</span>
-            </div>
-            <span class="sample-desc">결제 전 0원 가드가 환불·오독을 미리 막는 화면</span>
-          </button>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <div class="brand-icon">X</div>
+        <div>
+          <div class="brand-title">기록부팩폭</div>
+          <div class="brand-sub">중고차 성능기록부 AI 정밀 판독</div>
         </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#analyzer">기록부 판독</a>
+        <a href="#how" class="hide-sm">이용 방법</a>
+        <a href="#codes" class="hide-sm">기호 사전</a>
+        <a href="#faq" class="hide-sm">FAQ</a>
+        <a href="#analyzer" class="nav-cta">무료 1차 점검</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="eyebrow">✦ 자동차관리법 별지 제82호 AI 판독 ✦</div>
+      <h1>중고차 성능기록부,<br /><span class="gold-text">1분 만에 속살까지 팩폭</span></h1>
+      <p class="hero-desc">
+        딜러가 말 안 해 준 <strong>골격 수리(W)·외판 교환(X)·미세누유</strong>를 한 장으로 정리하고,
+        현장에서 바로 던질 질문 체크리스트까지 뽑아 드립니다.
+      </p>
+      <div class="pill-row">
+        <span class="feature-pill">📋 별지 제82호 기준</span>
+        <span class="feature-pill">🔍 결제 전 0원 화질 가드</span>
+        <span class="feature-pill">💬 딜러 질문 체크·메모</span>
+        <span class="feature-pill">⚖️ 후보 3대 나란히 비교</span>
       </div>
 
-      <div class="notice">
-        <strong>무료 챗GPT와 다른 3가지</strong><br>
-        ① 자동차관리법 별지 제82호 기준 코드 판정 · ② 딜러 앞 현장 질문 체크 & 답변 메모 저장 · ③ 후보 3대 나란히 비교표
+      <div class="hero-visual">
+        <img src="/assets/hero-xray.png" alt="중고차 차체 골격 X-Ray 진단 일러스트" />
+        <div class="hero-caption">
+          <span class="live-dot">골격 · 외판 · 누유 X-Ray 분석</span>
+          <span>데모 v2 · 샘플 즉시 체험 가능</span>
+        </div>
       </div>
     </section>
 
-    <!-- STEP 2: FREE GUARD & PAYWALL -->
-    <section id="step2" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <h2 id="s2Title">무료 1차 점검 결과</h2>
-          <span class="tag red" id="s2Badge">주의</span>
-        </div>
-
-        <div id="blurGuard" class="guard-box hidden">
-          사진 해상도가 낮아 X(교환)와 W(판금·용접) 구분이 불명확합니다. 오판독을 막기 위해 결제 버튼이 잠겼습니다. 밝은 곳에서 앞·뒷면을 다시 찍어 올려 주세요.
-        </div>
-
-        <div class="metrics" id="s2Metrics">
-          <div class="metric">
-            <span class="metric-label">사고이력</span>
-            <span class="metric-val" id="mAccident">-</span>
-          </div>
-          <div class="metric">
-            <span class="metric-label">골격 / 외판</span>
-            <span class="metric-val" id="mPanel">-</span>
-          </div>
-          <div class="metric">
-            <span class="metric-label">확인 필요</span>
-            <span class="metric-val" id="mAlert">-</span>
-          </div>
-        </div>
-
-        <div class="notice" id="s2Summary"></div>
+    <section id="analyzer" class="console-wrap">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="upload">1. 업로드</button>
+        <button class="tab-btn" data-tab="guard" disabled>2. 무료 가드</button>
+        <button class="tab-btn" data-tab="report" disabled>3. 리포트</button>
+        <button class="tab-btn" data-tab="compare">4. 3대 비교</button>
       </div>
 
-      <div class="card" id="paywallCard">
-        <div>
-          <h2>전체 리포트 + 현장 체크 열기</h2>
-          <p><strong>판독 오류·누락 시 조건 없이 100% 환불</strong> 보증</p>
-        </div>
+      <!-- TAB 1: UPLOAD -->
+      <div id="tab-upload" class="panel active">
+        <h2 class="panel-title">성능·상태점검기록부 올리기</h2>
+        <p class="panel-sub">선명도 확인과 핵심 위험 감지는 0원으로 먼저 열립니다. 흐린 사진은 결제 전에 자동 차단됩니다.</p>
 
-        <div class="plan-grid">
-          <button class="plan-card selected" id="plan3" onclick="selectPlan('3car')">
-            <span class="tag amber" style="align-self:flex-start;">추천</span>
-            <span class="plan-name">후보 3대 비교권</span>
-            <span class="plan-price">9,900원</span>
-            <span class="plan-sub">1대당 3,300원 · 비교표 포함</span>
-          </button>
-          <button class="plan-card" id="plan1" onclick="selectPlan('1car')">
-            <span class="tag green" style="align-self:flex-start;">단건</span>
-            <span class="plan-name">1대 정밀 리포트</span>
-            <span class="plan-price">4,900원</span>
-            <span class="plan-sub">1회 결제 · 회원가입 없음</span>
-          </button>
-        </div>
-
-        <label class="agree-row">
-          <input type="checkbox" id="agreeCheck" />
-          <span>디지털 열람 상품으로 단순변심 환불이 제한되며, 사진 판독 오류 시 100% 환불됨을 확인했습니다. (참고용 서류 해석 · 국외 AI 처리 안내 포함)</span>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*" />
+          <div class="dz-icon">📷</div>
+          <div class="dz-title">기록부 사진 선택 (앞·뒷면)</div>
+          <div class="dz-sub">차량번호·이름은 가리셔도 됩니다 · 체험판은 기기 안에서 샘플로 동작</div>
         </label>
 
-        <button class="btn" id="openPayBtn" onclick="openPaySheet()">9,900원 3대 비교권 열기 (데모)</button>
-        <p style="font-size:11px; color:var(--quiet); text-align:center;">체험용 화면으로 실제 결제는 발생하지 않습니다.</p>
+        <div class="sample-label">
+          <strong>바로 눌러 보는 실제 유형 샘플 3종</strong>
+          <span>클릭해서 바로 체험 →</span>
+        </div>
+        <div class="sample-grid">
+          <button class="sample-card" data-sample="sorento">
+            <div class="sample-thumb">
+              <img src="/assets/card-sorento.png" alt="2021 쏘렌토 샘플" />
+              <span class="badge warn">주의 3건</span>
+            </div>
+            <div class="sample-body">
+              <h3>후보 A · 2021 쏘렌토</h3>
+              <p>외판 2곳 X + 리어패널 W(골격 판금·용접) + 로커커버 미세누유</p>
+            </div>
+          </button>
+
+          <button class="sample-card" data-sample="avante">
+            <div class="sample-thumb">
+              <img src="/assets/card-avante.png" alt="2022 아반떼 샘플" />
+              <span class="badge ok">양호</span>
+            </div>
+            <div class="sample-body">
+              <h3>후보 B · 2022 아반떼</h3>
+              <p>사고이력 없음 · 프론트휀더(우) X 단순교환 1곳 · 누유 없음</p>
+            </div>
+          </button>
+
+          <button class="sample-card" data-sample="blur">
+            <div class="sample-thumb">
+              <img src="/assets/card-blur.png" alt="흐린 캡처 차단 샘플" />
+              <span class="badge danger">0원 차단</span>
+            </div>
+            <div class="sample-body">
+              <h3>후보 C · 흐린 캡처본</h3>
+              <p>결제 전 0원 화질 가드가 오독·환불을 미리 막는 화면 테스트</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="why-bar">
+          <strong>무료 챗GPT와 다른 3가지</strong> · ① 자동차관리법 별지 제82호 코드 판정 · ② 딜러 앞 현장 질문 체크 &amp; 답변 메모 자동 저장 · ③ 후보 3대 나란히 비교표
+        </div>
       </div>
 
-      <button class="btn secondary" onclick="goStep(1)">다른 기록부 올리기</button>
+      <!-- TAB 2: GUARD -->
+      <div id="tab-guard" class="panel"></div>
+
+      <!-- TAB 3: REPORT -->
+      <div id="tab-report" class="panel"></div>
+
+      <!-- TAB 4: COMPARE -->
+      <div id="tab-compare" class="panel">
+        <h2 class="panel-title">후보 3대 나란히 비교</h2>
+        <p class="panel-sub">9,900원 3대 비교권으로 후보를 한눈에 비교해 가장 안전한 매물을 고를 수 있어요.</p>
+        <div class="cmp-scroll">
+          <table class="cmp">
+            <thead>
+              <tr>
+                <th>항목</th>
+                <th>후보 A · 2021 쏘렌토</th>
+                <th>후보 B · 2022 아반떼</th>
+                <th>후보 C · 흐린 캡처</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>판정 등급</strong></td>
+                <td><span class="badge warn">주의 · 정밀 확인</span></td>
+                <td><span class="badge ok">양호 · 진행 추천</span></td>
+                <td><span class="badge danger">재촬영 필요</span></td>
+              </tr>
+              <tr>
+                <td><strong>골격(주요뼈대)</strong></td>
+                <td>리어패널 <strong>W(판금·용접)</strong></td>
+                <td>이상 없음</td>
+                <td>판독 불가 (0원 차단)</td>
+              </tr>
+              <tr>
+                <td><strong>외판 교환·수리</strong></td>
+                <td>후드 X · 도어(좌) X</td>
+                <td>프론트휀더(우) X</td>
+                <td>판독 불가</td>
+              </tr>
+              <tr>
+                <td><strong>누유·누수</strong></td>
+                <td>로커커버 미세누유</td>
+                <td>없음</td>
+                <td>판독 불가</td>
+              </tr>
+              <tr>
+                <td><strong>현장 액션</strong></td>
+                <td>감가 협상 + 리프트 하부 확인</td>
+                <td>단순교환 영수증만 확인</td>
+                <td>딜러에게 원본 재요청</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="ghost-btn" onclick="switchTab('upload')">다른 기록부 확인하기</button>
+      </div>
     </section>
 
-    <!-- STEP 3: FULL REPORT & DEALER CHECKLIST -->
-    <section id="step3" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <h2 id="s3Title">전체 판독 리포트</h2>
-          <span class="tag green">잠금 해제</span>
+    <!-- HOW IT WORKS -->
+    <section id="how" class="section">
+      <h2 class="section-divider-title">이용 방법</h2>
+      <p class="section-sub">복잡한 자동차 용어 몰라도 괜찮아요. 딱 3단계로 끝납니다.</p>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>기록부 사진 업로드</h3>
+          <p>엔카·KB차차차 캡처나 딜러에게 받은 성능·상태점검기록부 앞·뒷면 사진을 올려 주세요.</p>
         </div>
-        <p id="s3Vehicle"></p>
-      </div>
-
-      <div class="card">
-        <h2>① 칸별 원문 표 (별지 제82호 기준)</h2>
-        <p>흐리거나 잘린 칸은 추측하지 않고 <strong>[안 보임]</strong>으로 표기합니다.</p>
-        <div style="display:flex; flex-direction:column; gap:8px;" id="kvList"></div>
-      </div>
-
-      <div class="card">
-        <div>
-          <h2>② 딜러 앞 현장 질문 체크 + 답변 메모</h2>
-          <p>체크한 상태와 메모는 이 기기에 자동 저장됩니다.</p>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>0원 화질 가드 통과</h3>
+          <p>X·W 기호가 안 보일 만큼 흐리면 결제 전에 무료로 막아 오독과 환불 스트레스를 줄여요.</p>
         </div>
-        <div style="display:flex; flex-direction:column; gap:10px;" id="qList"></div>
-      </div>
-
-      <div class="card">
-        <h2>③ 가격 문의 근거 2줄</h2>
-        <div class="script-box" id="negScript"></div>
-        <p style="font-size:12px; color:var(--quiet);">위 문장을 길게 눌러 복사해서 딜러에게 그대로 보내실 수 있습니다.</p>
-      </div>
-
-      <div class="card">
-        <h2>④ 기록부에 안 나오는 것 · 직접 조회 3곳</h2>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <a class="ext-link" href="https://www.carhistory.or.kr/" target="_blank" rel="noopener">
-            <span>카히스토리</span><span class="ext-sub">보험 사고·침수 이력</span>
-          </a>
-          <a class="ext-link" href="https://www.car365.go.kr/" target="_blank" rel="noopener">
-            <span>자동차365</span><span class="ext-sub">검사 주행거리 역전</span>
-          </a>
-          <a class="ext-link" href="https://www.car365.go.kr/" target="_blank" rel="noopener">
-            <span>자동차등록원부</span><span class="ext-sub">압류·저당 확인</span>
-          </a>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>리포트 &amp; 협상 질문</h3>
+          <p>골격/외판을 법정 기준으로 분리해 리포트를 만들고, 딜러 앞에서 바로 읽을 질문·협상 문구를 드려요.</p>
         </div>
-        <button class="btn secondary" onclick="goStep(4)">후보 A·B·C 나란히 비교하기 →</button>
       </div>
     </section>
 
-    <!-- STEP 4: 3-CAR COMPARE -->
-    <section id="step4" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
-      <div class="card">
-        <div>
-          <h2>후보 3대 나란히 비교표</h2>
-          <p>9,900원 비교권으로 열었을 때 배우자·가족과 바로 보기 좋은 한 장 요약입니다.</p>
+    <!-- CODE DICTIONARY -->
+    <section id="codes" class="section">
+      <h2 class="section-divider-title">핵심 기호 사전</h2>
+      <p class="section-sub">자동차관리법 별지 제82호 기록부에서 가장 자주 나오는 6가지 기호입니다.</p>
+      <div class="codes-grid">
+        <div class="code-card">
+          <div class="code-letter danger">X</div>
+          <h3>교환</h3>
+          <p>부품을 새것(또는 교체품)으로 통째로 바꿈. 골격이면 사고차, 외판이면 단순교환 가능.</p>
         </div>
-        <div class="compare-grid">
-          <div class="cmp-col">
-            <strong>후보 A</strong>
-            <span style="color:var(--quiet);">2021 쏘렌토</span>
-            <span class="cmp-val" style="color:var(--red);">사고 있음</span>
-            <span>골격 1 · 외판 2</span>
-            <span>미세누유 1</span>
-            <span class="tag red">확인 3건</span>
-          </div>
-          <div class="cmp-col">
-            <strong>후보 B</strong>
-            <span style="color:var(--quiet);">2022 아반떼</span>
-            <span class="cmp-val" style="color:var(--green);">무사고</span>
-            <span>골격 0 · 외판 1</span>
-            <span>누유 없음</span>
-            <span class="tag green">양호</span>
-          </div>
-          <div class="cmp-col">
-            <strong>후보 C</strong>
-            <span style="color:var(--quiet);">흐린 캡처</span>
-            <span class="cmp-val" style="color:var(--amber);">판독 보류</span>
-            <span>재촬영 필요</span>
-            <span>-</span>
-            <span class="tag amber">대기</span>
-          </div>
+        <div class="code-card">
+          <div class="code-letter danger">W</div>
+          <h3>판금·용접</h3>
+          <p>휘어진 철판을 펴거나 잘라 용접함. 골격(A·B·C필러, 리어패널 등)이면 감가 핵심 포인트.</p>
         </div>
-        <div class="notice">
-          본 서비스는 서류상 표기를 비교하기 위한 참고 도구이며, 특정 차량의 구매 권유·비방·수리비 추정을 제공하지 않습니다. 최종 결정 전 실차 리프트 점검을 권장합니다.
+        <div class="code-card">
+          <div class="code-letter warn">C</div>
+          <h3>부식</h3>
+          <p>녹이 진행됨. 하부·휠하우스에 있으면 겨울철 염화칼슘 부식 진행 여부를 꼭 확인.</p>
         </div>
-        <a class="btn" href="prompt:중고차 기록부 팩폭 v2 웹사이트를 봤어. 실제 백엔드(사진 OCR + 2단계 룰 엔진 + 토스페이먼츠)까지 붙이는 개발 스펙과 사업자·PG 준비 순서를 잡아 줘.">실제 배포·결제 연결 진행하기</a>
+        <div class="code-card">
+          <div class="code-letter ok">A</div>
+          <h3>흠집</h3>
+          <p>도장 표면 스크래치. 주행·안전에는 보통 영향이 적어 외관 감가 참고용.</p>
+        </div>
+        <div class="code-card">
+          <div class="code-letter ok">U</div>
+          <h3>요철</h3>
+          <p>살짝 찌그러짐(문콕 등). 덴트 복원 가능 여부만 확인하면 무난한 편.</p>
+        </div>
+        <div class="code-card">
+          <div class="code-letter warn">T</div>
+          <h3>손상</h3>
+          <p>깨지거나 찢어진 흔적. 범퍼·플라스틱 외장이면 교체 견적을 미리 물어보세요.</p>
+        </div>
       </div>
     </section>
 
-    <div class="footer">
-      안내 · 본 페이지는 성능·상태점검기록부 서류 해석 프로토타입이며 정식 차량 점검·법률 자문이 아닙니다. 실서비스 출시 시 개인정보처리방침(국외 AI API 처리 업체·국가·즉시 파기 정책), 사업자정보, 통신판매업 신고번호가 이 하단에 표시됩니다.
-    </div>
-  </div>
-
-  <!-- Demo Payment Sheet -->
-  <div id="paySheet" class="sheet-backdrop hidden" onclick="closePayIfOutside(event)">
-    <div class="sheet">
-      <h2 style="margin:0; font-size:18px;" id="sheetTitle">9,900원 결제 체험</h2>
-      <p style="margin:0; font-size:13px; color:var(--quiet);">실서비스에서는 토스페이먼츠/포트원을 통해 결제됩니다. 지금은 실제 돈이 나가지 않아요.</p>
-      <div class="pay-methods">
-        <button class="pay-opt selected" onclick="selectPay(this)">카카오페이</button>
-        <button class="pay-opt" onclick="selectPay(this)">네이버페이</button>
-        <button class="pay-opt" onclick="selectPay(this)">신용카드</button>
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <h2 class="section-divider-title">자주 묻는 질문</h2>
+      <p class="section-sub">결제 전 궁금한 점만 먼저 모아 뒀어요.</p>
+      <div class="faq-list">
+        <details class="faq" open>
+          <summary>흐린 캡처본을 올리면 결제되나요?</summary>
+          <p>아니요. 1단계 무료 가드(0원)에서 해상도와 기호 선명도를 먼저 검사해서, X·W 기호가 뭉개진 사진은 결제 버튼 자체가 열리지 않도록 막아 둡니다.</p>
+        </details>
+        <details class="faq">
+          <summary>무료 챗GPT에 물어보는 것과 뭐가 다른가요?</summary>
+          <p>일반 채팅은 골격과 외판을 섞어 말하거나 흐린 기호를 추측해 답하기 쉽습니다. 기록부팩폭은 자동차관리법 별지 제82호 기준 룰 엔진을 거치고, 딜러 답변 메모와 3대 비교표까지 한곳에 남깁니다.</p>
+        </details>
+        <details class="faq">
+          <summary>9,900원 3대 비교권은 언제 쓰면 좋나요?</summary>
+          <p>중고차는 보통 최종 후보 2~3대를 두고 저울질합니다. 1대씩 따로 보는 것보다 같은 기준으로 골격·누유·협상 포인트를 나란히 비교할 때 가장 이득입니다.</p>
+        </details>
+        <details class="faq">
+          <summary>올린 기록부 사진은 저장되나요?</summary>
+          <p>정식 서비스 출시 시 판독 직후 원본 이미지를 메모리에서 즉시 폐기하고, 국외 AI API 처리 업체·국가·보관 정책을 하단 개인정보처리방침에 투명하게 고지할 예정입니다. 현재 v2 페이지는 데모 체험판으로 기기 안에서만 동작합니다.</p>
+        </details>
       </div>
-      <button class="btn" onclick="completeDemoPay()">결제 완료 체험하고 리포트 열기 →</button>
-      <button class="btn secondary" onclick="closePaySheet()">닫기</button>
-    </div>
-  </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>기록부팩폭 · 중고차 성능·상태점검기록부 AI 판독 서비스 (v2 데모)</strong><br />
+    본 서비스는 성능·상태점검기록부 서류 해석 보조 도구이며 정식 차량 정비 점검·법률 자문이 아닙니다.<br />
+    실서비스 오픈 시 개인정보처리방침(국외 AI 처리 안내)·이용약관·환불정책·사업자등록번호·통신판매업 신고번호가 이 위치에 표시됩니다.
+  </footer>
+
+  <div class="toast" id="toast"></div>
 
   <script>
     const SAMPLES = {
-      trap: {
-        id: "trap",
-        title: "후보 A · 2021 쏘렌토",
-        badge: "확인 3건",
-        badgeCls: "red",
-        accident: "있음",
-        accidentCls: "red",
-        panel: "1 / 2",
-        panelCls: "amber",
-        alerts: "3건",
-        alertsCls: "red",
-        blurry: false,
-        summary: "법정 서류상 주요 골격인 <strong>리어패널 W(판금·용접)</strong> 표기가 있어 <strong>사고이력 있음</strong>에 해당합니다. 외판 2곳 교환과 원동기 미세누유도 함께 기재돼 있어 계약 전 확인이 필요합니다.",
-        vehicle: "2021년식 쏘렌토 · 68,400km (연평균 약 13,680km)",
-        rows: [
-          ["차대번호(VIN)", "[안 보임] — 실차 대조 필요", true],
-          ["점검일자", "2026-10-14 (유효기간 120일 이내)", false],
-          ["사고이력 / 단순수리", "사고있음 / 단순수리 있음", false],
-          ["골격 수리", "리어패널 W(판금·용접) 1곳", false],
-          ["외판 수리", "후드 X · 프론트휀더(좌) X 2곳", false],
-          ["원동기(엔진)", "로커커버 미세누유 표기", false],
-          ["침수 / 화재 / 렌트", "없음 / 없음 / 이력 없음", false],
-          ["성능점검 보증유형", "[안 보임] — 보험사보증 확인 필요", true]
+      sorento: {
+        id: 'sorento',
+        name: '후보 A · 2021 쏘렌토',
+        sub: '하이브리드 노블레스 · 62,400km (샘플)',
+        img: '/assets/card-sorento.png',
+        guardOk: true,
+        guardMsg: 'X·W 기호와 하부 누유 표기 영역이 모두 선명하게 인식됐어요.',
+        grade: 'warn',
+        gradeText: '주의 · 정밀 확인',
+        score: '64점',
+        boneCount: '1곳',
+        extCount: '2곳',
+        leak: '미세누유 1',
+        repairs: [
+          { part: '리어패널', code: 'W', level: 'danger', note: '주요 골격(뼈대) 판금·용접 — 후방 추돌 이력 가능성, 감가 핵심' },
+          { part: '후드', code: 'X', level: 'warn', note: '외판 교환 — 전면 접촉 여부 확인 권장' },
+          { part: '프론트도어(좌)', code: 'X', level: 'warn', note: '외판 교환 — 인사이드 패널 이상 없으면 단순교환' },
+          { part: '로커커버', code: '미세누유', level: 'warn', note: '가스켓 노화 흔적 — 정비 시 20~40만 원대 수리비 체크' }
         ],
         questions: [
-          ["\"리어패널에 W(판금·용접) 표기가 있는데, 어떤 사고였는지 아시나요?\"", "왜 묻나: 차체 골격 수리 이력 · 회피 시: 정비 영수증 요청"],
-          ["\"원동기 미세누유는 출고 전 조치 가능한지, 보증 대상인지 확인 부탁드려요.\"", "왜 묻나: 인도 후 추가 비용 방지"],
-          ["\"사진에서 안 보이는 차대번호와 보증유형 칸 원본을 다시 볼 수 있을까요?\"", "왜 묻나: 보험사보증/자가보증 구분"],
-          ["\"보험 미처리(자비 수리) 이력이 있는지 알고 계신가요?\"", "왜 묻나: 카히스토리 누락 여부 확인"],
-          ["\"계약 전 제가 지정한 정비소에서 리프트 점검 가능할까요?\"", "왜 묻나: 하부 부식·누유 실물 확인"]
+          '리어패널 판금·용접(W) 당시 보험처리 이력(카히스토리) 총액이 얼마였나요?',
+          '트렁크 바닥(스페어타이어 공간) 실리콘 마감이나 단차가 순정 상태인가요?',
+          '로커커버 미세누유를 출고 전 수리 또는 가격 감가로 반영해 주실 수 있나요?',
+          '후드 교환 당시 라디에이터 서포트·프론트 사이드멤버 손상은 없었나요?',
+          '계약서 특약에 "고지되지 않은 골격 수리·침수 발견 시 계약 해제 및 전액 환불" 넣어 주실 수 있나요?'
         ],
-        neg: "기록부상 리어패널 판금·용접(골격 1곳), 외판 2곳 교환, 원동기 미세누유 표기가 확인됩니다. 동급 매물과 비교해 해당 이력이 가격에 반영된 금액인지 확인하고 싶습니다."
+        nego: '사장님, 리어패널 W(골격 판금·용접)랑 로커커버 미세누유가 같이 확인돼서요.\n정비비·감가 감안해서 100만 원 정도 조정 가능하시면 오늘 바로 계약 진행하고 싶습니다.'
       },
-      clean: {
-        id: "clean",
-        title: "후보 B · 2022 아반떼",
-        badge: "양호",
-        badgeCls: "green",
-        accident: "없음",
-        accidentCls: "green",
-        panel: "0 / 1",
-        panelCls: "green",
-        alerts: "0건",
-        alertsCls: "green",
-        blurry: false,
-        summary: "주요 골격 수리 없이 <strong>프론트휀더(우) 외판 1곳 단순 교환</strong>만 기재돼 있습니다. 누유·침수·렌트 이력은 없으나, 보험 미처리 사고와 서류 원본 진위는 별도 교차 확인이 필요합니다.",
-        vehicle: "2022년식 아반떼 · 39,200km (연평균 약 9,800km)",
-        rows: [
-          ["차대번호(VIN)", "확인됨 (실차 대조 권장)", false],
-          ["점검일자", "2026-12-10 (유효기간 이내)", false],
-          ["사고이력 / 단순수리", "사고없음 / 단순수리 있음", false],
-          ["골격 수리", "없음", false],
-          ["외판 수리", "프론트휀더(우) X 1곳", false],
-          ["원동기·변속기", "양호 (누유 없음)", false],
-          ["침수 / 화재 / 렌트", "없음 / 없음 / 이력 없음", false],
-          ["성능점검 보증유형", "보험사보증", false]
+      avante: {
+        id: 'avante',
+        name: '후보 B · 2022 아반떼',
+        sub: 'CN7 인스퍼레이션 · 31,800km (샘플)',
+        img: '/assets/card-avante.png',
+        guardOk: true,
+        guardMsg: '전체 표와 외판 도면 기호가 선명해요. 오독 위험 낮음!',
+        grade: 'ok',
+        gradeText: '양호 · 진행 추천',
+        score: '91점',
+        boneCount: '0곳',
+        extCount: '1곳',
+        leak: '없음',
+        repairs: [
+          { part: '프론트휀더(우)', code: 'X', level: 'ok', note: '단순 외판 볼트 체결 교환 — 주요 골격 영향 없음' }
         ],
         questions: [
-          ["\"프론트휀더(우) 교환은 단순 접촉이었나요? 주변 브라켓은 정상인가요?\"", "왜 묻나: 외판 안쪽 손상 여부 확인"],
-          ["\"자동차365 검사 이력상 주행거리 역전은 없었죠?\"", "왜 묻나: 계기판 주행거리 교차 확인"],
-          ["\"성능점검 보험사보증 가입 확인서를 계약서와 같이 받을 수 있나요?\"", "왜 묻나: 30일/2,000km 보증 근거"],
-          ["\"타이어·패드 등 최근 교체된 소모품이 있을까요?\"", "왜 묻나: 인수 직후 추가 비용 확인"],
-          ["\"계약금 전 엔진룸·하체 최근 영상 먼저 받아볼 수 있을까요?\"", "왜 묻나: 점검일 이후 변화 확인"]
+          '프론트휀더(우) 교환 당시 휠·서스펜션 얼라인먼트 점검표가 있나요?',
+          '단순교환 수리 영수증이나 보험 이력 금액을 확인해 볼 수 있을까요?',
+          '소모품(타이어·브레이크 패드) 잔량은 어느 정도 남았나요?'
         ],
-        neg: "전반적으로 깔끔한 기록부로 확인했습니다. 다만 프론트휀더 1곳 단순 교환 이력이 있어 동급 무교환 매물 대비 소소한 가격 조율 여지가 있는지 문의드립니다."
+        nego: '기록부는 전반적으로 깔끔하네요. 우측 휀더 단순교환이랑 타이어 마모도 감안해서\n취등록세·매도비 포함 총액으로 조금만 맞춰 주시면 바로 결정하겠습니다.'
       },
-      blurry: {
-        id: "blurry",
-        title: "후보 C · 흐린 캡처본",
-        badge: "재촬영 필요",
-        badgeCls: "amber",
-        accident: "미확정",
-        accidentCls: "amber",
-        panel: "? / ?",
-        panelCls: "amber",
-        alerts: "차단됨",
-        alertsCls: "amber",
-        blurry: true,
-        summary: "결제 전에 무료 0원 해상도 체크에서 걸러진 상태입니다. 흐린 사진은 과금하지 않고 재촬영을 안내해 <strong>오독·환불 CS를 미리 차단</strong>합니다.",
-        vehicle: "",
-        rows: [],
+      blur: {
+        id: 'blur',
+        name: '후보 C · 흐린 캡처본',
+        sub: '저해상도 스크린샷 테스트',
+        img: '/assets/card-blur.png',
+        guardOk: false,
+        guardMsg: 'W(판금·용접)와 A(흠집) 기호 경계가 뭉개져 오독 위험이 큽니다. 결제를 자동으로 차단했어요.',
+        grade: 'danger',
+        gradeText: '재촬영 필요',
+        score: '보류',
+        boneCount: '불가',
+        extCount: '불가',
+        leak: '불가',
+        repairs: [],
         questions: [],
-        neg: ""
+        nego: ''
       }
     };
 
-    let currentPlan = "3car";
-    let currentCar = "trap";
+    let currentSample = null;
+    let selectedPlan = '9900';
 
-    function goStep(n) {
-      [1,2,3,4].forEach(i => {
-        document.getElementById("step" + i).classList.toggle("hidden", i !== n);
-        document.getElementById("tab" + i).classList.toggle("active", i === n);
-      });
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    function switchTab(name) {
+      tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+      document.getElementById('analyzer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => {
+      if (!btn.disabled) switchTab(btn.dataset.tab);
+    }));
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2100);
     }
 
-    function selectPlan(p) {
-      currentPlan = p;
-      document.getElementById("plan3").classList.toggle("selected", p === "3car");
-      document.getElementById("plan1").classList.toggle("selected", p === "1car");
-      document.getElementById("openPayBtn").textContent = p === "3car"
-        ? "9,900원 3대 비교권 열기 (데모)"
-        : "4,900원 1대 리포트 열기 (데모)";
-      document.getElementById("sheetTitle").textContent = p === "3car"
-        ? "9,900원 결제 체험 (3대 비교권)"
-        : "4,900원 결제 체험 (1대 단건)";
+    function openSample(key) {
+      currentSample = SAMPLES[key];
+      document.querySelector('.tab-btn[data-tab="guard"]').disabled = false;
+      document.querySelector('.tab-btn[data-tab="report"]').disabled = !currentSample.guardOk;
+      renderGuard();
+      switchTab('guard');
     }
 
-    function runSample(key) {
-      currentCar = key;
-      const d = SAMPLES[key];
-      document.getElementById("tab2").disabled = false;
-      document.getElementById("s2Title").textContent = d.title;
-      const b = document.getElementById("s2Badge");
-      b.textContent = d.badge;
-      b.className = "tag " + d.badgeCls;
-
-      document.getElementById("blurGuard").classList.toggle("hidden", !d.blurry);
-      document.getElementById("paywallCard").classList.toggle("hidden", d.blurry);
-      document.getElementById("tab3").disabled = true;
-
-      const mA = document.getElementById("mAccident");
-      mA.textContent = d.accident;
-      mA.className = "metric-val " + d.accidentCls;
-      const mP = document.getElementById("mPanel");
-      mP.textContent = d.panel;
-      mP.className = "metric-val " + d.panelCls;
-      const mL = document.getElementById("mAlert");
-      mL.textContent = d.alerts;
-      mL.className = "metric-val " + d.alertsCls;
-
-      document.getElementById("s2Summary").innerHTML = d.summary;
-      if (!d.blurry) renderReport(d);
-      goStep(2);
-    }
-
-    function renderReport(d) {
-      document.getElementById("s3Title").textContent = d.title + " · 정밀 리포트";
-      document.getElementById("s3Vehicle").textContent = d.vehicle;
-      document.getElementById("kvList").innerHTML = d.rows.map(([k, v, miss]) =>
-        `<div class="kv-row"><span class="kv-k">${k}</span><span class="kv-v${miss ? " missing" : ""}">${v}</span></div>`
-      ).join("");
-
-      const ql = document.getElementById("qList");
-      ql.innerHTML = d.questions.map(([q, m], i) => {
-        const ckKey = `chk_${d.id}_${i}`;
-        const mmKey = `memo_${d.id}_${i}`;
-        const checked = localStorage.getItem(ckKey) === "1";
-        const memo = localStorage.getItem(mmKey) || "";
-        return `
-          <div class="q-card">
-            <label class="q-head">
-              <input class="q-check" type="checkbox" ${checked ? "checked" : ""} onchange="toggleQ('${ckKey}', this.checked, 'qt_${i}')" />
-              <span class="q-title${checked ? " done" : ""}" id="qt_${i}">${i + 1}. ${q}</span>
-            </label>
-            <div class="q-meta">${m}</div>
-            <input class="q-memo" type="text" value="${memo.replace(/"/g, '&quot;')}" placeholder="딜러 답변 한 줄 메모 (자동 저장)" oninput="saveMemo('${mmKey}', this.value)" />
+    function renderGuard() {
+      const s = currentSample;
+      const el = document.getElementById('tab-guard');
+      if (!s.guardOk) {
+        el.innerHTML = `
+          <h2 class="panel-title">0원 화질 가드 결과 · 결제 차단됨</h2>
+          <p class="panel-sub">오독으로 인한 잘못된 구매와 환불 스트레스를 막기 위해 결제를 열지 않았어요.</p>
+          <div class="guard-banner danger">
+            <img src="${s.img}" alt="${s.name}" />
+            <div>
+              <h3>재촬영 / 원본 요청 필요 (0원 청구)</h3>
+              <p>${s.guardMsg}</p>
+            </div>
           </div>
+          <div class="why-bar" style="margin-bottom:14px;">
+            <strong>딜러에게 보낼 한 줄</strong> · "기록부 기호가 잘 안 보여서요. 밝은 곳에서 앞·뒷면 원본으로 다시 찍어 보내 주실 수 있을까요?"
+          </div>
+          <button class="cta-btn" onclick="switchTab('upload')">선명한 사진 다시 올리기</button>
         `;
-      }).join("");
-
-      document.getElementById("negScript").textContent = d.neg;
-    }
-
-    function toggleQ(key, isDone, labelId) {
-      try { localStorage.setItem(key, isDone ? "1" : "0"); } catch (e) {}
-      const el = document.getElementById(labelId);
-      if (el) el.classList.toggle("done", isDone);
-    }
-    function saveMemo(key, val) {
-      try { localStorage.setItem(key, val); } catch (e) {}
-    }
-
-    function openPaySheet() {
-      const agree = document.getElementById("agreeCheck");
-      if (!agree.checked) {
-        agree.parentElement.style.color = "var(--red)";
         return;
       }
-      agree.parentElement.style.color = "var(--quiet)";
-      document.getElementById("paySheet").classList.remove("hidden");
-    }
-    function closePaySheet() {
-      document.getElementById("paySheet").classList.add("hidden");
-    }
-    function closePayIfOutside(e) {
-      if (e.target.id === "paySheet") closePaySheet();
-    }
-    function selectPay(el) {
-      document.querySelectorAll(".pay-opt").forEach(b => b.classList.remove("selected"));
-      el.classList.add("selected");
-    }
-    function completeDemoPay() {
-      closePaySheet();
-      document.getElementById("tab3").disabled = false;
-      goStep(3);
+
+      el.innerHTML = `
+        <h2 class="panel-title">0원 화질 가드 통과</h2>
+        <p class="panel-sub">정밀 판독 전에 1차 선명도 확인이 끝났어요. 원하는 플랜을 선택해 리포트를 열어 보세요.</p>
+        <div class="guard-banner ok">
+          <img src="${s.img}" alt="${s.name}" />
+          <div>
+            <h3>${s.name} · 판독 가능</h3>
+            <p>${s.guardMsg}</p>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box"><div class="label">1차 판독 등급</div><div class="val ${s.grade === 'ok' ? 'ok' : 'gold'}">${s.score}</div></div>
+          <div class="stat-box"><div class="label">골격 수리</div><div class="val ${s.boneCount === '0곳' ? 'ok' : 'danger'}">${s.boneCount}</div></div>
+          <div class="stat-box"><div class="label">외판 / 누유</div><div class="val">${s.extCount} / ${s.leak}</div></div>
+        </div>
+
+        <div class="pricing-grid">
+          <button class="price-card ${selectedPlan === '9900' ? 'selected' : ''}" onclick="selectPlan('9900')">
+            <span class="rec-tag">추천 · 대당 3,300원</span>
+            <div class="plan-name">3대 비교권</div>
+            <div class="plan-price">9,900원 <small>/ 3대</small></div>
+            <div class="plan-desc">최종 후보 3대를 같은 기준으로 나란히 비교 + 질문·협상 문구</div>
+          </button>
+          <button class="price-card ${selectedPlan === '4900' ? 'selected' : ''}" onclick="selectPlan('4900')">
+            <div class="plan-name">1대 정밀 판독</div>
+            <div class="plan-price">4,900원 <small>/ 1대</small></div>
+            <div class="plan-desc">딱 한 대만 빠르게 골격·누유·질문 체크리스트 확인</div>
+          </button>
+        </div>
+
+        <label class="consent-box">
+          <input type="checkbox" id="consentChk" checked />
+          <span>(필수) AI 오판독 시 100% 환불 안내 및 체험판 데모 동작(실제 결제 미청구)을 확인했습니다.</span>
+        </label>
+
+        <button class="cta-btn" id="openReportBtn" onclick="openReport()">
+          ${selectedPlan === '9900' ? '9,900원 3대 비교권으로 리포트 체험 →' : '4,900원 1대 리포트 체험 →'}
+        </button>
+        <button class="ghost-btn" onclick="switchTab('upload')">다른 사진 선택하기</button>
+      `;
     }
 
-    document.getElementById("fileInput").addEventListener("change", (e) => {
-      if (!e.target.files || !e.target.files.length) return;
-      document.getElementById("uploadTitle").textContent = e.target.files[0].name + " 선택됨";
-      setTimeout(() => runSample("trap"), 300);
+    function selectPlan(plan) {
+      selectedPlan = plan;
+      renderGuard();
+    }
+
+    function openReport() {
+      const chk = document.getElementById('consentChk');
+      if (chk && !chk.checked) {
+        toast('동의 체크 후 진행해 주세요.');
+        return;
+      }
+      renderReport();
+      switchTab('report');
+    }
+
+    function getMemoKey(id, idx) { return `carcheck_v2_${id}_q${idx}`; }
+
+    function renderReport() {
+      const s = currentSample;
+      const el = document.getElementById('tab-report');
+      const itemsHtml = s.repairs.map(r => `
+        <div class="repair-item">
+          <div>
+            <div class="part">${r.part}</div>
+            <div class="note">${r.note}</div>
+          </div>
+          <span class="badge ${r.level}">${r.code}</span>
+        </div>
+      `).join('');
+
+      const qHtml = s.questions.map((q, i) => {
+        const savedCheck = localStorage.getItem(getMemoKey(s.id, i) + '_c') === '1';
+        const savedText = localStorage.getItem(getMemoKey(s.id, i) + '_t') || '';
+        return `
+          <div class="q-item">
+            <label class="q-row">
+              <input type="checkbox" ${savedCheck ? 'checked' : ''} onchange="localStorage.setItem('${getMemoKey(s.id, i)}_c', this.checked ? '1' : '0')" />
+              <span>${i + 1}. ${q}</span>
+            </label>
+            <input class="q-memo" type="text" placeholder="딜러 답변 한 줄 메모 (자동 저장)" value="${savedText.replace(/"/g, '&quot;')}" oninput="localStorage.setItem('${getMemoKey(s.id, i)}_t', this.value)" />
+          </div>
+        `;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="report-hero">
+          <div class="report-hero-left">
+            <img src="${s.img}" alt="${s.name}" />
+            <div>
+              <h3>${s.name}</h3>
+              <p>${s.sub}</p>
+            </div>
+          </div>
+          <span class="badge ${s.grade}">${s.gradeText} · ${s.score}</span>
+        </div>
+
+        <div class="section-h">🔍 별지 제82호 기준 판독 내역</div>
+        <div class="item-list">${itemsHtml}</div>
+
+        <div class="section-h">💬 딜러 앞 현장 질문 체크리스트 (자동 저장)</div>
+        <div class="q-list">${qHtml}</div>
+
+        <div class="section-h">🤝 복붙용 가격 협상 멘트</div>
+        <div class="nego-box" id="negoBox">${s.nego}</div>
+        <button class="cta-btn" onclick="copyNego()">협상 멘트 복사하기</button>
+        <button class="ghost-btn" onclick="switchTab('compare')">3대 나란히 비교표 보기</button>
+      `;
+    }
+
+    function copyNego() {
+      const txt = document.getElementById('negoBox').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast('협상 멘트 복사됐어요!')).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    }
+    function fallbackCopy(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast('협상 멘트 복사됐어요!'); } catch (e) { toast('문구를 길게 눌러 복사해 주세요.'); }
+      ta.remove();
+    }
+
+    document.querySelectorAll('.sample-card').forEach(btn => {
+      btn.addEventListener('click', () => openSample(btn.dataset.sample));
+    });
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size < 45 * 1024) {
+        toast('저용량 이미지라 0원 화질 가드 샘플로 보여드려요.');
+        openSample('blur');
+      } else {
+        toast('체험판에서는 쏘렌토 샘플 흐름으로 보여드려요.');
+        openSample('sorento');
+      }
     });
   </script>
 </body>

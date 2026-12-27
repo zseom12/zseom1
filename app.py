@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import time
 from collections import defaultdict
 from typing import Dict, List, Optional
@@ -37,17 +38,54 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-ASSETS_DIR = BASE_DIR / "web" / "assets"
+WEB_DIR = BASE_DIR / "web"
+ASSETS_DIR = WEB_DIR / "assets"
+GUIDES_DIR = WEB_DIR / "guides"
 if ASSETS_DIR.exists():
     app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
+
+_GUIDE_SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def _web_file(path: Path, media_type: str) -> FileResponse:
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="페이지를 찾을 수 없습니다.")
+    return FileResponse(path, media_type=media_type)
 
 
 @app.api_route("/", methods=["GET", "HEAD"])
 async def serve_home():
-    index_path = BASE_DIR / "web" / "index.html"
+    index_path = WEB_DIR / "index.html"
     if index_path.exists():
         return FileResponse(index_path, media_type="text/html; charset=utf-8")
     return {"ok": True, "service": "중고차 기록부 팩폭 API"}
+
+
+# ---- 기호·부위 사전 (SEO 정적 가이드) ----------------------------------------
+# /guides, /guides/ → 목록 / /guides/{slug} 및 /guides/{slug}.html → 개별 가이드
+# (clean URL 과 .html URL 모두 200 OK, GET·HEAD 지원)
+@app.api_route("/guides", methods=["GET", "HEAD"])
+@app.api_route("/guides/", methods=["GET", "HEAD"])
+async def serve_guides_index():
+    return _web_file(GUIDES_DIR / "index.html", "text/html; charset=utf-8")
+
+
+@app.api_route("/guides/{slug}", methods=["GET", "HEAD"])
+async def serve_guide_page(slug: str):
+    name = slug[:-5] if slug.endswith(".html") else slug
+    if not _GUIDE_SLUG_RE.fullmatch(name):
+        raise HTTPException(status_code=404, detail="페이지를 찾을 수 없습니다.")
+    return _web_file(GUIDES_DIR / f"{name}.html", "text/html; charset=utf-8")
+
+
+@app.api_route("/robots.txt", methods=["GET", "HEAD"])
+async def serve_robots():
+    return _web_file(WEB_DIR / "robots.txt", "text/plain; charset=utf-8")
+
+
+@app.api_route("/sitemap.xml", methods=["GET", "HEAD"])
+async def serve_sitemap():
+    return _web_file(WEB_DIR / "sitemap.xml", "application/xml; charset=utf-8")
 
 
 @app.api_route("/health", methods=["GET", "HEAD"])

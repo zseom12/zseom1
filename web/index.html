@@ -99,7 +99,7 @@
       box-shadow: 0 6px 16px rgba(29, 108, 255, 0.28);
     }
     .brand-title { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; }
-    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .nav-links a {
       text-decoration: none;
       color: var(--sub);
@@ -107,6 +107,7 @@
       font-weight: 600;
       padding: 8px 12px;
       border-radius: 999px;
+      white-space: nowrap;
       transition: background 0.16s, color 0.16s;
     }
     .nav-links a:hover { background: var(--soft); color: var(--ink); }
@@ -116,9 +117,18 @@
       padding: 8px 16px;
     }
     .nav-links a.nav-cta:hover { background: var(--blue-dark); }
-    @media (max-width: 680px) {
+    @media (max-width: 900px) {
       .nav-links a.hide-sm { display: none; }
-      .nav-inner { padding: 11px 16px; }
+    }
+    @media (max-width: 680px) {
+      .nav-inner { padding: 11px 14px; gap: 6px; }
+      .nav-links { gap: 2px; }
+      .nav-links a { padding: 8px 8px; font-size: 12.5px; }
+      .nav-links a.nav-cta { padding: 8px 11px; }
+      .brand-title { font-size: 16px; }
+    }
+    @media (max-width: 350px) {
+      .brand-title { display: none; }
     }
 
     .container {
@@ -709,6 +719,19 @@
       line-height: 1.7;
     }
     footer strong { color: var(--ink); }
+    .footer-links {
+      margin: 10px 0 6px;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .footer-links a { color: var(--blue); font-weight: 700; text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+    .sec-more { text-align: center; margin-top: 18px; font-size: 14px; font-weight: 700; }
+    .sec-more a { color: var(--blue); text-decoration: none; }
+    .sec-more a:hover { text-decoration: underline; }
 
     .toast {
       position: fixed;
@@ -738,9 +761,10 @@
         <div class="brand-title">기록부팩폭</div>
       </a>
       <nav class="nav-links">
-        <a href="#analyzer">기록부 판독</a>
+        <a href="#analyzer" class="hide-sm">기록부 판독</a>
         <a href="#how" class="hide-sm">이용 방법</a>
         <a href="#codes" class="hide-sm">기호 사전</a>
+        <a href="/guides/">기호·부위 사전</a>
         <a href="#faq" class="hide-sm">FAQ</a>
         <a href="#analyzer" class="nav-cta">무료 점검</a>
       </nav>
@@ -958,6 +982,7 @@
           <p>깨지거나 찢어진 흔적. 범퍼 등 플라스틱 부위면 교체 견적을 물어보세요.</p>
         </div>
       </div>
+      <p class="sec-more"><a href="/guides/">부위별 상세 가이드 10종 보기 →</a></p>
     </section>
 
     <!-- FAQ -->
@@ -989,6 +1014,11 @@
     <strong>기록부팩폭 · 중고차 성능·상태점검기록부 AI 정밀 판독 (v2 데모)</strong><br />
     본 서비스는 성능·상태점검기록부 서류 해석 보조 도구이며 정식 차량 정비 점검·법률 자문이 아닙니다.<br />
     실서비스 출시 시 개인정보처리방침(국외 AI 처리 안내)·이용약관·환불정책·사업자등록번호·통신판매업 신고번호가 이 위치에 표시됩니다.
+    <div class="footer-links">
+      <a href="/guides/">기호·부위 사전 — 부위별 가이드 10종</a>
+      <a href="#codes">핵심 기호 사전</a>
+      <a href="#faq">자주 묻는 질문</a>
+    </div>
   </footer>
 
   <div class="toast" id="toast"></div>

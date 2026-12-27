@@ -621,13 +621,6 @@ def _story_single(d: Dict[str, Any], st: Dict[str, ParagraphStyle]) -> List[Any]
     checklist = [f"□  {c}" for c in d["checklist"]]
     story.append(_bullets(checklist, st))
 
-    if d["compare"]:
-        story.append(Spacer(1, 12))
-        story.append(CondPageBreak(170))
-        story.append(_section_title(st, "5. 3대 비교 요약"))
-        story.append(Spacer(1, 3))
-        story.append(_compare_table(st, d["compare"]))
-
     story.append(Spacer(1, 12))
     story.append(_boxed(Paragraph(escape(DISCLAIMER), st["small"]), SOFT, pad=7))
     return story

@@ -99,7 +99,7 @@ async def health():
 
 class WaitlistRequest(BaseModel):
     contact: str
-    plan: str = "9900"
+    plan: str = "3900"
     note: Optional[str] = ""
 
 
@@ -167,13 +167,13 @@ async def guard_image(request: Request, file: UploadFile = File(...)):
 class PaymentConfirmReq(BaseModel):
     payment_key: str
     order_id: str
-    amount: int  # 4900 (1대) 또는 9900 (3대 비교권)
+    amount: int  # 3900 (1대 정밀 판독 단일가)
 
 
 @app.post("/api/payment/confirm")
 async def confirm_payment(req: PaymentConfirmReq):
     """토스페이먼츠 결제 승인 검증."""
-    if req.amount not in (4900, 9900):
+    if req.amount != 3900:
         raise HTTPException(status_code=400, detail="유효하지 않은 결제 금액입니다.")
     if not TOSS_SECRET_KEY:
         raise HTTPException(status_code=503, detail="TOSS_SECRET_KEY 환경변수가 설정되지 않았습니다.")
@@ -192,7 +192,7 @@ async def confirm_payment(req: PaymentConfirmReq):
     if resp.status_code != 200:
         raise HTTPException(status_code=400, detail=f"결제 승인 실패: {resp.text}")
 
-    credits = 3 if req.amount == 9900 else 1
+    credits = 1
     _paid_orders[req.order_id] = {"credits": credits, "amount": req.amount, "ts": time.time()}
     return {"ok": True, "order_id": req.order_id, "credits": credits}
 

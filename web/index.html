@@ -472,6 +472,8 @@
       gap: 12px;
       margin-bottom: 14px;
     }
+    .pricing-grid.single { grid-template-columns: minmax(0, 440px); justify-content: center; }
+    .pricing-grid.single .price-card { cursor: default; }
     @media (max-width: 560px) { .pricing-grid { grid-template-columns: 1fr; } }
     .price-card {
       position: relative;
@@ -966,7 +968,7 @@
         <!-- TAB 4: COMPARE -->
         <div id="tab-compare" class="panel">
           <h2 class="panel-title">후보 3대 나란히 비교</h2>
-          <p class="panel-sub">9,900원 3대 비교권으로 후보를 같은 기준으로 비교해 가장 안전한 차를 고를 수 있어요.</p>
+          <p class="panel-sub">후보 3대를 같은 기준으로 나란히 비교해 가장 안전한 차를 고를 수 있어요.</p>
           <div class="cmp-scroll">
             <table class="cmp">
               <thead>
@@ -1095,8 +1097,8 @@
           <p>일반 채팅은 골격과 외판을 섞어 설명하거나 흐린 기호를 추측해 답하기 쉽습니다. 기록부팩폭은 자동차관리법 별지 제82호 룰 엔진을 거치고, 현장 질문 5개와 3대 비교표, 상세 PDF 리포트까지 한곳에 정리합니다.</p>
         </details>
         <details class="faq">
-          <summary>9,900원 3대 비교권은 언제 쓰면 좋나요?</summary>
-          <p>중고차는 보통 최종 후보 2~3대를 두고 비교합니다. 1대씩 따로 보는 것보다 같은 기준으로 골격·누유·협상 포인트를 나란히 볼 때 가장 유용합니다.</p>
+          <summary>가격은 얼마인가요?</summary>
+          <p>1대 정밀 판독 기준 <strong>3,900원</strong> 단일 가격이에요. 흐린 사진은 1단계 무료 화질 확인에서 먼저 걸러 결제 전에 막아 드리니, 기호가 선명한 기록부 사진을 올렸을 때만 결제가 진행됩니다.</p>
         </details>
         <details class="faq">
           <summary>올린 기록부 사진은 저장되나요?</summary>
@@ -1232,7 +1234,7 @@
     };
 
     let currentSample = null;
-    let selectedPlan = '9900';
+    let selectedPlan = '3900';
 
     const tabBtns = document.querySelectorAll('.tab-btn');
     function switchTab(name) {
@@ -1283,7 +1285,7 @@
 
       el.innerHTML = `
         <h2 class="panel-title">사진 화질 확인 완료</h2>
-        <p class="panel-sub">정밀 판독 전에 1차 선명도 확인이 끝났어요. 원하는 플랜을 선택해 리포트를 열어 보세요.</p>
+        <p class="panel-sub">정밀 판독 전에 1차 선명도 확인이 끝났어요. 1대 정밀 판독 3,900원으로 리포트를 열어 보세요.</p>
         <div class="guard-banner ok">
           <img src="${s.img}" alt="${s.name}" />
           <div>
@@ -1298,18 +1300,13 @@
           <div class="stat-box"><div class="label">외판 / 누유</div><div class="val">${s.extCount} / ${s.leak}</div></div>
         </div>
 
-        <div class="pricing-grid">
-          <button class="price-card ${selectedPlan === '9900' ? 'selected' : ''}" onclick="selectPlan('9900')">
-            <span class="rec-tag">추천 · 대당 3,300원</span>
-            <div class="plan-name">3대 비교권</div>
-            <div class="plan-price">9,900원 <small>/ 3대</small></div>
-            <div class="plan-desc">최종 후보 3대를 같은 기준으로 나란히 비교 + 질문·협상 문구</div>
-          </button>
-          <button class="price-card ${selectedPlan === '4900' ? 'selected' : ''}" onclick="selectPlan('4900')">
+        <div class="pricing-grid single">
+          <div class="price-card selected">
+            <span class="rec-tag">단일 요금</span>
             <div class="plan-name">1대 정밀 판독</div>
-            <div class="plan-price">4,900원 <small>/ 1대</small></div>
-            <div class="plan-desc">딱 한 대만 빠르게 골격·누유·질문 체크리스트 확인</div>
-          </button>
+            <div class="plan-price">3,900원 <small>/ 1대</small></div>
+            <div class="plan-desc">1대 정밀 판독 · A4 PDF + 현장용 요약 PNG + 현장 질문 5개 체크리스트</div>
+          </div>
         </div>
 
         <label class="consent-box">
@@ -1318,16 +1315,11 @@
         </label>
 
         <button class="btn-primary full-btn" onclick="openBetaModal()">
-          ${selectedPlan === '9900' ? '9,900원 3대 비교권 · 정식 오픈 알림 + 1건 무료 판독 →' : '4,900원 1대 판독 · 정식 오픈 알림 + 1건 무료 판독 →'}
+          3,900원 1대 정밀 판독 · 정식 오픈 알림 + 1건 무료 판독 →
         </button>
         <button class="ghost-btn" onclick="openReport()">샘플 리포트 먼저 체험해 보기</button>
         <button class="ghost-btn" onclick="switchTab('upload')">다른 사진 선택하기</button>
       `;
-    }
-
-    function selectPlan(plan) {
-      selectedPlan = plan;
-      renderGuard();
     }
 
     function openReport() {

@@ -42,7 +42,7 @@ if ASSETS_DIR.exists():
     app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 async def serve_home():
     index_path = BASE_DIR / "web" / "index.html"
     if index_path.exists():
@@ -50,7 +50,7 @@ async def serve_home():
     return {"ok": True, "service": "중고차 기록부 팩폭 API"}
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 async def health():
     return {"ok": True}
 

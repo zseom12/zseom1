@@ -92,6 +92,31 @@ async def serve_sitemap():
 async def health():
     return {"ok": True}
 
+
+class WaitlistRequest(BaseModel):
+    contact: str
+    plan: str = "9900"
+    note: Optional[str] = ""
+
+
+_waitlist_entries: List[Dict] = []
+
+
+@app.post("/api/waitlist")
+async def register_waitlist(req: WaitlistRequest):
+    contact = req.contact.strip()
+    if len(contact) < 3 or len(contact) > 120:
+        raise HTTPException(status_code=400, detail="이메일 또는 카톡 아이디를 정확히 입력해 주세요.")
+    entry = {
+        "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "plan": req.plan,
+        "contact": contact,
+        "note": (req.note or "").strip()[:200],
+    }
+    _waitlist_entries.append(entry)
+    print(f"[WAITLIST] {json.dumps(entry, ensure_ascii=False)}", flush=True)
+    return {"ok": True, "count": len(_waitlist_entries)}
+
 TOSS_SECRET_KEY = os.getenv("TOSS_SECRET_KEY", "")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 MAX_GUARD_PER_IP_DAY = int(os.getenv("MAX_GUARD_PER_IP_DAY", "5"))

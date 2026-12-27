@@ -752,6 +752,36 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
+  <style>
+    .beta-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, .52);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 9999; backdrop-filter: blur(4px);
+    }
+    .beta-backdrop.open { display: flex; }
+    .beta-modal {
+      width: 100%; max-width: 440px; background: #fff; border-radius: 22px;
+      padding: 26px 24px 22px; box-shadow: 0 24px 60px rgba(15,23,42,.24);
+      border: 1px solid #e4e9f2; word-break: keep-all;
+    }
+    .beta-badge {
+      display: inline-block; background: #e8f0ff; color: #1d6cff;
+      font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .beta-modal h3 { margin: 0 0 8px; font-size: 20px; color: #0f172a; line-height: 1.35; }
+    .beta-modal p { margin: 0 0 16px; font-size: 14px; color: #475569; line-height: 1.55; }
+    .beta-input {
+      width: 100%; padding: 13px 14px; border-radius: 12px; border: 1.5px solid #cbd5e1;
+      font-size: 15px; font-family: inherit; outline: none; margin-bottom: 10px;
+    }
+    .beta-input:focus { border-color: #1d6cff; }
+    .beta-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .beta-actions .btn-primary { flex: 1; padding: 13px; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .beta-actions .btn-close { padding: 13px 16px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .beta-note { font-size: 12px; color: #64748b; margin-top: 10px; line-height: 1.45; }
+    .beta-success { display: none; text-align: center; padding: 10px 0 4px; }
+  </style>
 </head>
 <body>
   <header class="nav">
@@ -1181,9 +1211,10 @@
           <span>(필수) AI 오판독 시 100% 환불 안내 및 체험판 데모 동작(실제 결제 미청구)을 확인했습니다.</span>
         </label>
 
-        <button class="btn-primary full-btn" onclick="openReport()">
-          ${selectedPlan === '9900' ? '9,900원 3대 비교권으로 리포트 체험 →' : '4,900원 1대 리포트 체험 →'}
+        <button class="btn-primary full-btn" onclick="openBetaModal()">
+          ${selectedPlan === '9900' ? '9,900원 3대 비교권 · 정식 오픈 알림 + 1건 무료 판독 →' : '4,900원 1대 판독 · 정식 오픈 알림 + 1건 무료 판독 →'}
         </button>
+        <button class="ghost-btn" onclick="openReport()">샘플 리포트 먼저 체험해 보기</button>
         <button class="ghost-btn" onclick="switchTab('upload')">다른 사진 선택하기</button>
       `;
     }
@@ -1289,6 +1320,69 @@
         openSample('sorento');
       }
     });
+  </script>
+  <div class="beta-backdrop" id="betaModal" onclick="if(event.target===this) closeBetaModal()">
+    <div class="beta-modal" role="dialog" aria-modal="true" aria-labelledby="betaTitle">
+      <div id="betaFormWrap">
+        <span class="beta-badge">정식 오픈 준비 중</span>
+        <h3 id="betaTitle">지금은 결제가 청구되지 않아요</h3>
+        <p>이메일 또는 카카오톡 아이디를 남겨 주시면 <strong>정식 오픈 알림</strong>과 함께 올려 주신 기록부 <strong>1건 무료 판독</strong>을 먼저 보내 드릴게요.</p>
+        <input class="beta-input" id="betaContact" type="text" placeholder="이메일 또는 카톡 ID" />
+        <input class="beta-input" id="betaMemo" type="text" placeholder="(선택) 궁금한 차종·연식 또는 질문" />
+        <div class="beta-actions">
+          <button class="btn-close" type="button" onclick="closeBetaModal()">닫기</button>
+          <button class="btn-primary" type="button" id="betaSubmitBtn" onclick="submitBeta()">무료 판독·알림 신청</button>
+        </div>
+        <div class="beta-note">· 남기신 연락처는 정식 오픈 알림 및 무료 판독 전달 용도로만 사용되며 외부에 공유되지 않습니다.</div>
+      </div>
+      <div class="beta-success" id="betaSuccess">
+        <div style="font-size:38px;margin-bottom:8px">✅</div>
+        <h3 style="margin:0 0 8px">신청 완료됐어요!</h3>
+        <p style="margin:0 0 16px">남겨 주신 연락처로 1건 무료 판독 안내와 정식 오픈 소식을 보내 드릴게요.</p>
+        <button class="btn-primary" style="width:100%;padding:13px;border-radius:12px;border:none;font-weight:700;cursor:pointer" onclick="closeBetaModal(); openReport();">샘플 리포트 보기</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function openBetaModal() {
+      const chk = document.getElementById('consentChk');
+      if (chk && !chk.checked) {
+        alert('안내 사항 확인에 체크해 주세요.');
+        return;
+      }
+      document.getElementById('betaFormWrap').style.display = 'block';
+      document.getElementById('betaSuccess').style.display = 'none';
+      document.getElementById('betaModal').classList.add('open');
+    }
+    function closeBetaModal() {
+      document.getElementById('betaModal').classList.remove('open');
+    }
+    async function submitBeta() {
+      const contact = (document.getElementById('betaContact').value || '').trim();
+      const note = (document.getElementById('betaMemo').value || '').trim();
+      if (contact.length < 3) {
+        alert('이메일 또는 카카오톡 아이디를 입력해 주세요.');
+        return;
+      }
+      const btn = document.getElementById('betaSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+      try {
+        const res = await fetch('/api/waitlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contact, plan: selectedPlan, note })
+        });
+        if (!res.ok) throw new Error('bad');
+        document.getElementById('betaFormWrap').style.display = 'none';
+        document.getElementById('betaSuccess').style.display = 'block';
+      } catch (e) {
+        alert('일시적인 오류입니다. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '무료 판독·알림 신청';
+      }
+    }
   </script>
 </body>
 </html>

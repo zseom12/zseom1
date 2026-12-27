@@ -9,22 +9,26 @@
 from __future__ import annotations
 
 import base64
+import hashlib
+import html as html_lib
 import json
 import os
 import re
 import time
 from collections import defaultdict
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import quote, urljoin, urlparse
 
 import httpx
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+import report as report_gen
 from rules import RepairItem, build_dealer_questions, build_negotiation_note, classify_repairs
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -277,3 +281,345 @@ async def analyze_report(order_id: str, file: UploadFile = File(...)):
         "negotiation_note": build_negotiation_note(classification, leaks),
         "remaining_credits": order["credits"],
     }
+
+
+# ================================================================ 상세 리포트 (PDF / PNG)
+# Render 무료 플랜(512MB RAM, 0.1 CPU) 보호를 위해 ReportLab + Pillow + 내장 폰트 서브셋만 사용.
+# Chromium/Playwright/WeasyPrint 같은 헤드리스 엔진은 전혀 사용하지 않는다.
+_MAX_REPORT_PAYLOAD = 64 * 1024  # 64KB
+_report_cache: Dict[str, Tuple[str, bytes]] = {}
+_REPORT_CACHE_MAX = 24
+
+
+def _report_cache_get(key: str) -> Optional[bytes]:
+    hit = _report_cache.get(key)
+    return hit[1] if hit else None
+
+
+def _report_cache_put(key: str, kind: str, data: bytes) -> None:
+    if len(_report_cache) >= _REPORT_CACHE_MAX:
+        _report_cache.pop(next(iter(_report_cache)))
+    _report_cache[key] = (kind, data)
+
+
+def _attachment_header(filename_ascii: str, filename_kr: str) -> str:
+    return f"attachment; filename=\"{filename_ascii}\"; filename*=UTF-8''{quote(filename_kr)}"
+
+
+async def _read_report_payload(request: Request) -> Dict[str, Any]:
+    raw = await request.body()
+    if len(raw) > _MAX_REPORT_PAYLOAD:
+        raise HTTPException(status_code=413, detail="리포트 요청 데이터가 너무 큽니다.")
+    try:
+        payload = json.loads(raw.decode("utf-8") or "{}")
+    except Exception:
+        raise HTTPException(status_code=400, detail="리포트 요청 형식이 올바르지 않습니다.")
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="리포트 요청 형식이 올바르지 않습니다.")
+    return payload
+
+
+def _safe_filename_part(text: str, fallback: str = "report") -> str:
+    cleaned = re.sub(r"[^\w가-힣·()\s-]+", "", text).strip().replace(" ", "_")
+    return cleaned[:40] or fallback
+
+
+@app.post("/api/report/pdf")
+async def report_pdf_endpoint(request: Request):
+    """A4 상세 리포트 PDF (1대 판독 또는 3대 비교) 반환."""
+    payload = await _read_report_payload(request)
+    key = "pdf:" + hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+    cached = _report_cache_get(key)
+    if cached is not None:
+        pdf = cached
+    else:
+        try:
+            pdf = report_gen.build_report_pdf(payload)
+        except Exception as exc:  # pragma: no cover - 방어적 오류 처리
+            print(f"[REPORT PDF ERROR] {exc}", flush=True)
+            raise HTTPException(status_code=500, detail="PDF 리포트 생성 중 오류가 발생했습니다.")
+        _report_cache_put(key, "application/pdf", pdf)
+    name = payload.get("car_name") or "상세리포트"
+    filename_kr = f"기록부팩폭_{_safe_filename_part(str(name))}.pdf"
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": _attachment_header("car-check-report.pdf", filename_kr),
+            "Cache-Control": "no-store",
+            "X-Report-Bytes": str(len(pdf)),
+        },
+    )
+
+
+@app.post("/api/report/png")
+async def report_png_endpoint(request: Request):
+    """1080×1600 현장용 요약 카드 PNG 반환."""
+    payload = await _read_report_payload(request)
+    key = "png:" + hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+    cached = _report_cache_get(key)
+    if cached is not None:
+        img = cached
+    else:
+        try:
+            img = report_gen.build_summary_png(payload)
+        except Exception as exc:  # pragma: no cover - 방어적 오류 처리
+            print(f"[REPORT PNG ERROR] {exc}", flush=True)
+            raise HTTPException(status_code=500, detail="요약 이미지 생성 중 오류가 발생했습니다.")
+        _report_cache_put(key, "image/png", img)
+    name = payload.get("car_name") or "요약카드"
+    filename_kr = f"기록부팩폭_{_safe_filename_part(str(name))}_요약.png"
+    return Response(
+        content=img,
+        media_type="image/png",
+        headers={
+            "Content-Disposition": _attachment_header("car-check-summary.png", filename_kr),
+            "Cache-Control": "no-store",
+            "X-Report-Bytes": str(len(img)),
+        },
+    )
+
+
+# ================================================================ 매물 URL 확인 (엔카·KB차차차·케이카·헤이딜러)
+# 화이트리스트 도메인만 서버에서 읽는다(SSRF 방지). 봇 차단·로그인 벽이면 솔직하게 fetched:false로 돌려준다.
+PLATFORMS: Dict[str, Dict[str, Any]] = {
+    "encar.com": {
+        "key": "encar",
+        "label": "엔카",
+        "id_regexes": [r"(?i)carid=(\d+)", r"(?i)car_id=(\d+)", r"/car/(\d+)"],
+    },
+    "kbchachacha.com": {
+        "key": "kbchachacha",
+        "label": "KB차차차",
+        "id_regexes": [r"(?i)carseq=(\d+)", r"(?i)car_seq=(\d+)", r"/detail/(?:kbc/)?(\d+)"],
+    },
+    "kcar.com": {
+        "key": "kcar",
+        "label": "케이카",
+        "id_regexes": [r"(?i)i_scarcd=([A-Za-z0-9_-]+)", r"(?i)(?:carid|carid2|vcid|carcode)=([A-Za-z0-9_-]+)", r"/detail/([A-Za-z0-9_-]+)", r"/(\d{6,})"],
+    },
+    "heydealer.com": {
+        "key": "heydealer",
+        "label": "헤이딜러",
+        "id_regexes": [r"(?i)(?:carid|car_id|vehicleid|vehicle_id|auctionid)=([A-Za-z0-9_-]+)", r"(?i)/market/cars/([A-Za-z0-9_-]+)", r"/auction/([A-Za-z0-9_-]+)", r"/cars/(\d+)", r"/(\d{5,})"],
+    },
+}
+
+_FETCH_TIMEOUT_S = 7.0
+_FETCH_MAX_BYTES = 400_000
+_FETCH_MAX_REDIRECTS = 3
+_BROWSER_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+
+
+class FetchUrlRequest(BaseModel):
+    url: str
+
+
+def _match_platform(host: str) -> Optional[Tuple[str, Dict[str, Any]]]:
+    host = host.lower().strip(".")
+    if not host or host.replace(".", "").isdigit():
+        return None  # IP 주소 직접 입력 차단
+    for domain, info in PLATFORMS.items():
+        if host == domain or host.endswith("." + domain):
+            return domain, info
+    return None
+
+
+def _extract_car_id(info: Dict[str, Any], url: str) -> Optional[str]:
+    for pattern in info["id_regexes"]:
+        m = re.search(pattern, url)
+        if m:
+            return m.group(1)
+    return None
+
+
+def _decode_html(body: bytes, content_type: str) -> str:
+    charset = "utf-8"
+    m = re.search(r"charset=([\w-]+)", content_type or "", re.I)
+    if m:
+        charset = m.group(1)
+    else:
+        head = body[:4096].decode("ascii", errors="ignore").lower()
+        m2 = re.search(r"charset=[\"']?([\w-]+)", head)
+        if m2:
+            charset = m2.group(1)
+    if charset.lower() in ("euc-kr", "ks_c_5601-1987", "cp949"):
+        charset = "cp949"
+    try:
+        return body.decode(charset, errors="replace")
+    except LookupError:
+        return body.decode("utf-8", errors="replace")
+
+
+def _meta_attrs(tag: str) -> Dict[str, str]:
+    attrs: Dict[str, str] = {}
+    for m in re.finditer(r"([a-zA-Z:_-]+)\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>]+))", tag):
+        key = m.group(1).lower()
+        val = m.group(2) if m.group(2) is not None else (m.group(3) if m.group(3) is not None else m.group(4))
+        attrs[key] = html_lib.unescape(val or "")
+    return attrs
+
+
+def _parse_listing_meta(page: str, base_url: str) -> Dict[str, str]:
+    metas: Dict[str, str] = {}
+    for m in re.finditer(r"<meta\b[^>]*>", page, re.I | re.S):
+        attrs = _meta_attrs(m.group(0))
+        key = (attrs.get("property") or attrs.get("name") or "").strip().lower()
+        content = (attrs.get("content") or "").strip()
+        if key and content and key not in metas:
+            metas[key] = content
+    og_title = (metas.get("og:title") or "").strip()
+    title = og_title
+    if not title:
+        mt = re.search(r"<title[^>]*>(.*?)</title>", page, re.I | re.S)
+        if mt:
+            title = html_lib.unescape(re.sub(r"\s+", " ", mt.group(1))).strip()
+    desc = metas.get("og:description") or metas.get("description") or ""
+    image = metas.get("og:image") or ""
+    if image.startswith("//"):
+        image = "https:" + image
+    elif image.startswith("/"):
+        image = urljoin(base_url, image)
+    return {"title": title[:200], "og_title": og_title[:200], "description": desc[:300], "image": image[:500]}
+
+
+@app.post("/api/fetch-url")
+async def fetch_listing_url(req: FetchUrlRequest):
+    """엔카·KB차차차·케이카·헤이딜러 매물 URL을 확인한다.
+
+    - 허용 도메인(공식 서브도메인 포함)만 서버에서 읽는다. 그 외/사설 IP/내부 호스트는 400.
+    - 봇 차단·로그인 벽·타임아웃이면 거짓 성공 없이 fetched:false + reason을 돌려준다.
+    """
+    raw_url = (req.url or "").strip()
+    if not raw_url or len(raw_url) > 500:
+        raise HTTPException(status_code=400, detail="확인할 매물 링크(URL)를 입력해 주세요.")
+    if "://" not in raw_url:
+        raw_url = "https://" + raw_url
+
+    parsed = urlparse(raw_url)
+    if parsed.scheme not in ("http", "https"):
+        raise HTTPException(status_code=400, detail="http/https 매물 링크만 확인할 수 있어요.")
+    if parsed.username or parsed.password:
+        raise HTTPException(status_code=400, detail="허용된 중고차 매물 링크가 아니에요.")
+    matched = _match_platform(parsed.hostname or "")
+    if not matched:
+        raise HTTPException(
+            status_code=400,
+            detail="현재는 엔카(encar.com) · KB차차차(kbchachacha.com) · 케이카(kcar.com) · 헤이딜러(heydealer.com) 매물 링크만 확인할 수 있어요.",
+        )
+    domain, info = matched
+    listing_url = parsed._replace(scheme="https", fragment="").geturl()
+    car_id = _extract_car_id(info, listing_url)
+
+    result: Dict[str, Any] = {
+        "ok": True,
+        "platform": info["key"],
+        "platform_label": info["label"],
+        "domain": domain,
+        "car_id": car_id,
+        "listing_url": listing_url,
+        "inspection_hint_url": listing_url,
+        "fetched": False,
+        "blocked": False,
+        "reason": "",
+        "title": "",
+        "description": "",
+        "image": "",
+        "checked_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    if not car_id:
+        result["reason"] = "주소에서 매물 번호를 찾지 못했어요. 매물 상세 페이지 링크인지 확인해 주세요."
+        return result
+
+    headers = {
+        "User-Agent": _BROWSER_UA,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.6,en;q=0.5",
+        "Cache-Control": "no-cache",
+        "Upgrade-Insecure-Requests": "1",
+    }
+    timeout = httpx.Timeout(_FETCH_TIMEOUT_S, connect=5.0, read=_FETCH_TIMEOUT_S)
+    current = listing_url
+    try:
+        async with httpx.AsyncClient(timeout=timeout, follow_redirects=False, headers=headers) as client:
+            for hop in range(_FETCH_MAX_REDIRECTS + 1):
+                async with client.stream("GET", current) as resp:
+                    status = resp.status_code
+                    if status in (301, 302, 303, 307, 308) and resp.headers.get("location"):
+                        nxt = urljoin(current, resp.headers["location"])
+                        nxt_host = urlparse(nxt).hostname or ""
+                        if urlparse(nxt).scheme not in ("http", "https") or not _match_platform(nxt_host):
+                            result["reason"] = "매물 페이지가 허용되지 않은 주소로 이동해 자동 읽기를 멈췄어요."
+                            return result
+                        if hop >= _FETCH_MAX_REDIRECTS:
+                            result["reason"] = "페이지 이동이 반복돼 자동 읽기를 멈췄어요."
+                            return result
+                        current = nxt
+                        continue
+                    if status in (401, 403, 407, 429, 430):
+                        result["reason"] = f"사이트 보안이 자동 읽기를 막고 있어요(HTTP {status})."
+                        return result
+                    if status == 404:
+                        result["reason"] = "매물 페이지를 찾을 수 없어요(HTTP 404). 판매 완료되었거나 삭제된 매물일 수 있어요."
+                        return result
+                    if status >= 400:
+                        result["reason"] = f"매물 페이지가 HTTP {status}로 응답해 자동 읽기를 멈췄어요."
+                        return result
+                    chunks: List[bytes] = []
+                    total = 0
+                    async for chunk in resp.aiter_bytes():
+                        chunks.append(chunk)
+                        total += len(chunk)
+                        if total >= _FETCH_MAX_BYTES:
+                            break
+                    body = b"".join(chunks)
+                    page = _decode_html(body, resp.headers.get("content-type", ""))
+                    meta = _parse_listing_meta(page, current)
+                    result["listing_url"] = current
+                    result["inspection_hint_url"] = current
+                    generic_titles = {
+                        info["label"], info["label"].replace(" ", ""), domain, "www." + domain,
+                    }
+                    head = page[:4000].lower()
+                    looks_blocked = (
+                        len(body) < 600
+                        or "recaptcha" in head
+                        or "co_error" in head
+                        or "access denied" in head
+                        or "error" in (meta["title"] or "").lower()
+                    )
+                    meaningful = bool(meta["og_title"]) or (
+                        bool(meta["title"])
+                        and meta["title"] not in generic_titles
+                        and len(body) > 3000
+                        and not looks_blocked
+                    )
+                    if meaningful:
+                        result.update(
+                            {
+                                "fetched": True,
+                                "title": meta["title"],
+                                "description": meta["description"],
+                                "image": meta["image"],
+                                "reason": "",
+                                "blocked": False,
+                            }
+                        )
+                    else:
+                        result["blocked"] = looks_blocked
+                        if looks_blocked:
+                            result["reason"] = "사이트 보안 확인(봇 차단·캡차)으로 자동 읽기가 막혀 있어요."
+                        else:
+                            result["reason"] = "페이지는 열렸지만 매물 정보를 읽지 못했어요. 화면을 스크립트로 그려서 자동 읽기가 막힌 상태예요."
+                    return result
+    except httpx.TimeoutException:
+        result["reason"] = "응답이 7초 안에 오지 않아 자동 읽기를 멈췄어요."
+    except httpx.RequestError:
+        result["reason"] = "네트워크 오류로 매물 페이지를 읽지 못했어요."
+    except Exception as exc:  # pragma: no cover - 방어적 오류 처리
+        print(f"[FETCH URL ERROR] {exc}", flush=True)
+        result["reason"] = "매물 페이지를 읽는 중 예상하지 못한 오류가 있었어요."
+    return result

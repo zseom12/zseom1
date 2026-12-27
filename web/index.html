@@ -581,18 +581,63 @@
     }
     .q-row { display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; font-weight: 700; cursor: pointer; }
     .q-row input { margin-top: 3px; accent-color: var(--blue); }
-    .q-memo {
-      width: 100%;
-      margin-top: 8px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-family: inherit;
+    .q-why {
+      margin: 7px 0 0 25px;
       font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .q-why strong { color: var(--blue-dark); font-weight: 700; }
+
+    /* Listing URL box */
+    .url-box {
+      border: 1.5px solid var(--line);
+      background: var(--soft);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 18px;
+    }
+    .url-box-title { font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+    .url-row { display: flex; gap: 8px; }
+    @media (max-width: 560px) { .url-row { flex-direction: column; } }
+    .url-input {
+      flex: 1; min-width: 0;
+      border: 1.5px solid var(--line-strong);
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
       color: var(--ink);
     }
-    .q-memo:focus { outline: none; border-color: var(--blue); background: #fff; }
+    .url-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 108, 255, 0.12); }
+    .url-btn {
+      border: none; background: var(--blue); color: #fff;
+      font-family: inherit; font-size: 14px; font-weight: 800;
+      padding: 12px 18px; border-radius: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .url-btn:hover:not(:disabled) { background: var(--blue-dark); }
+    .url-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .url-hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .url-result { margin-top: 12px; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 13px 14px; font-size: 13px; }
+    .url-result.ok { border-color: var(--ok-line); background: var(--ok-soft); }
+    .url-result.warn { border-color: var(--warn-line); background: var(--warn-soft); }
+    .url-result.err { border-color: var(--danger-line); background: var(--danger-soft); }
+    .url-badge-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .url-id { font-size: 12px; font-weight: 700; color: var(--sub); }
+    .url-thumb { width: 76px; height: 56px; object-fit: cover; border-radius: 10px; float: right; margin: 0 0 6px 10px; background: #fff; }
+    .url-title { font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
+    .url-desc { font-size: 12.5px; color: var(--sub); margin-bottom: 3px; }
+    .url-msg { font-size: 12.8px; color: #78350f; line-height: 1.55; margin-bottom: 4px; }
+    .url-result.err .url-msg { color: var(--danger); }
+    .url-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; clear: both; }
+    .url-note { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+    .btn-sm { padding: 10px 14px; font-size: 13px; border-radius: 11px; white-space: nowrap; }
+
+    /* Report download actions */
+    .report-actions { display: grid; gap: 8px; margin: 4px 0 4px; }
+    .full-btn.btn-outline { background: #fff; color: var(--blue); border: 1.5px solid var(--blue); box-shadow: none; }
+    .full-btn.btn-outline:hover:not(:disabled) { background: var(--blue-soft); }
 
     .nego-box {
       background: var(--blue-soft);
@@ -825,7 +870,7 @@
         </div>
         <div class="trust-strip">
           <div class="trust-item"><div class="k">흐린 사진</div><div class="v">0원 차단</div></div>
-          <div class="trust-item"><div class="k">현장 질문</div><div class="v">자동 메모</div></div>
+          <div class="trust-item"><div class="k">현장 질문</div><div class="v">5개 체크</div></div>
           <div class="trust-item"><div class="k">후보 비교</div><div class="v">최대 3대</div></div>
         </div>
       </div>
@@ -850,6 +895,16 @@
         <div id="tab-upload" class="panel active">
           <h2 class="panel-title">성능·상태점검기록부 올리기</h2>
           <p class="panel-sub">선명도 확인과 핵심 위험 감지는 0원으로 먼저 열려요. 흐린 사진은 결제 전에 자동 차단됩니다.</p>
+
+          <div class="url-box">
+            <div class="url-box-title">🔗 매물 링크(URL) 붙여넣기</div>
+            <div class="url-row">
+              <input id="urlInput" class="url-input" type="url" inputmode="url" autocomplete="off" placeholder="엔카·KB차차차·케이카·헤이딜러 매물 URL" />
+              <button class="url-btn" id="urlCheckBtn" type="button" onclick="checkListingUrl()">링크 확인하기</button>
+            </div>
+            <div class="url-hint">매물 주소를 붙여넣으면 플랫폼과 매물 번호를 확인하고, 사이트가 공개한 차량 정보를 읽어 드려요. 자동 읽기가 막힌 사이트는 기록부 캡처로 바로 이어집니다.</div>
+            <div id="urlResult" class="url-result" style="display:none;"></div>
+          </div>
 
           <label class="dropzone" id="dropzone">
             <input type="file" id="fileInput" accept="image/*" />
@@ -898,7 +953,7 @@
           </div>
 
           <div class="why-bar">
-            <strong>무료 챗GPT와 다른 3가지</strong> · ① 자동차관리법 별지 제82호 코드 판정 · ② 딜러 앞 현장 질문 체크 &amp; 답변 메모 자동 저장 · ③ 후보 3대 나란히 비교표
+            <strong>무료 챗GPT와 다른 3가지</strong> · ① 자동차관리법 별지 제82호 코드 판정 · ② 딜러 앞 현장 질문 5개 체크리스트 &amp; 확인 포인트 · ③ 후보 3대 나란히 비교표
           </div>
         </div>
 
@@ -955,6 +1010,9 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+          <div class="report-actions" style="margin-top:14px;">
+            <button class="btn-primary full-btn" id="comparePdfBtn" type="button" onclick="downloadComparePdf(this)">📄 3대 비교 리포트 PDF 다운로드</button>
           </div>
           <button class="ghost-btn" onclick="switchTab('upload')">다른 기록부 확인하기</button>
         </div>
@@ -1034,7 +1092,7 @@
         </details>
         <details class="faq">
           <summary>무료 챗GPT에 물어보는 것과 뭐가 다른가요?</summary>
-          <p>일반 채팅은 골격과 외판을 섞어 설명하거나 흐린 기호를 추측해 답하기 쉽습니다. 기록부팩폭은 자동차관리법 별지 제82호 룰 엔진을 거치고, 딜러 답변 메모와 3대 비교표까지 한곳에 남깁니다.</p>
+          <p>일반 채팅은 골격과 외판을 섞어 설명하거나 흐린 기호를 추측해 답하기 쉽습니다. 기록부팩폭은 자동차관리법 별지 제82호 룰 엔진을 거치고, 현장 질문 5개와 3대 비교표, 상세 PDF 리포트까지 한곳에 정리합니다.</p>
         </details>
         <details class="faq">
           <summary>9,900원 3대 비교권은 언제 쓰면 좋나요?</summary>
@@ -1062,6 +1120,14 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const DEFAULT_CHECKLIST = [
+      "계약서 특약란에 '고지되지 않은 골격 수리·침수·주행거리 조작 발견 시 계약 해제 및 전액 환불' 문구를 넣습니다.",
+      "성능점검 보증 유형(보험사보증 / 매매업자 보증)과 30일·2,000km 보증 기간을 계약서에 기재합니다.",
+      "카히스토리·보험개발원 사고이력과 기록부 수리 내역을 대조합니다.",
+      "인도 전 리프트 하부 점검(누유·부식·용접 자국)과 10분 시운전을 진행합니다.",
+      "잔금·명의이전·보험 승계 일정과 매도비·취등록세 포함 총액을 확인합니다."
+    ];
+
     const SAMPLES = {
       sorento: {
         id: 'sorento',
@@ -1076,20 +1142,30 @@
         boneCount: '1곳',
         extCount: '2곳',
         leak: '누유 1',
+        accident: '있음',
+        summary: '리어패널 W(골격 판금·용접)로 법정 기준 사고이력 1건이 잡히고 로커커버 미세누유까지 있어, 정비 영수증·하부 점검 없이는 계약을 권하지 않습니다.',
         repairs: [
-          { part: '리어패널', code: 'W', level: 'danger', note: '주요 골격(뼈대) 판금·용접 — 후방 추돌 이력 가능성, 감가 핵심' },
-          { part: '후드', code: 'X', level: 'warn', note: '외판 교환 — 전면 접촉 여부 확인 권장' },
-          { part: '프론트도어(좌)', code: 'X', level: 'warn', note: '외판 교환 — 인사이드 패널 이상 없으면 단순교환' },
-          { part: '로커커버', code: '미세누유', level: 'warn', note: '가스켓 노화 흔적 — 정비 시 20~40만 원대 수리비 체크' }
+          { part: '리어패널', code: 'W', category: 'frame', level: 'danger', note: '판금·용접(W) — 후방 추돌 흔적, 법정 사고이력 해당', risk: '트렁크플로어 실리콘 마감·단차 순정 여부, 보험 이력 금액' },
+          { part: '후드', code: 'X', category: 'outer', level: 'warn', note: '외판 교환 — 전면 접촉 가능성', risk: '라디에이터 서포트·프론트 사이드멤버 손상 여부 확인' },
+          { part: '프론트도어(좌)', code: 'X', category: 'outer', level: 'warn', note: '외판 교환 — 인사이드 패널 이상 없으면 단순교환', risk: '인사이드패널 X 시 사고, 경첩·도어 갭 정합성' },
+          { part: '로커커버', code: '미세누유', category: 'leak', level: 'warn', note: '가스켓 노화 흔적 — 엔진·미션 미세누유 의심', risk: '출고 전 조치 또는 보증 대상 확인, 수리비 20~40만 원대' }
         ],
+        leaks: ['로커커버 미세누유'],
+        warrantyNote: '보증유형 칸이 흐려 확인 불가 — 계약서에 보증 유형·기간을 명기해야 합니다.',
+        missingFields: ['차대번호 일부 가림', '보증유형'],
         questions: [
-          '리어패널 판금·용접(W) 당시 보험처리 이력(카히스토리) 총액이 얼마였나요?',
-          '트렁크 바닥(스페어타이어 공간) 실리콘 마감이나 단차가 순정 상태인가요?',
-          '로커커버 미세누유를 출고 전 수리 또는 가격 감가로 반영해 주실 수 있나요?',
-          '후드 교환 당시 라디에이터 서포트·프론트 사이드멤버 손상은 없었나요?',
-          '계약서 특약에 "고지되지 않은 골격 수리·침수 발견 시 계약 해제 및 전액 환불" 넣어 주실 수 있나요?'
+          { q: '리어패널 판금·용접(W) 당시 보험처리 이력(카히스토리) 총액이 얼마였나요?', why: '골격 수리 규모와 감가 폭을 가늠하는 기준입니다. 보험 이력이 없으면 자비 수리일 수 있어 더 주의해야 합니다.' },
+          { q: '트렁크 바닥(스페어타이어 공간) 실리콘 마감이나 단차가 순정 상태인가요?', why: '리어패널 W 뒤 트렁크플로어 변형·재용접 여부를 현장에서 확인하는 가장 빠른 방법입니다.' },
+          { q: '로커커버 미세누유를 출고 전 수리 또는 가격 반영해 주실 수 있나요?', why: '인도 후 누유가 진행되면 수리비가 전액 내 부담이 됩니다.' },
+          { q: '후드 교환 당시 라디에이터 서포트·프론트 사이드멤버 손상은 없었나요?', why: '후드는 외판이지만 안쪽 골격까지 손상되면 사고 이력이 바뀝니다.' },
+          { q: "계약서 특약에 '고지되지 않은 골격 수리·침수 발견 시 계약 해제 및 전액 환불' 넣어 주실 수 있나요?", why: '기록부에 없는 사고가 뒤에 나오면 계약 해제 근거가 됩니다.' }
         ],
-        nego: '사장님, 리어패널 W(골격 판금·용접)랑 로커커버 미세누유가 같이 확인돼서요.\n정비비·감가 감안해서 100만 원 정도 조정 가능하시면 오늘 바로 계약 진행하고 싶습니다.'
+        nego: '사장님, 리어패널 W(골격 판금·용접)랑 로커커버 미세누유가 같이 확인돼서요.\n정비비·감가 감안해서 100만 원 정도 조정 가능하시면 오늘 바로 계약 진행하고 싶습니다.',
+        compareAccident: '있음',
+        compareFrame: '리어패널 W(판금·용접)',
+        compareOuter: '후드 X · 프론트도어(좌) X',
+        compareLeak: '로커커버 미세누유',
+        compareAction: '감가 협상 + 리프트 하부 확인'
       },
       avante: {
         id: 'avante',
@@ -1104,15 +1180,27 @@
         boneCount: '0곳',
         extCount: '1곳',
         leak: '없음',
+        accident: '없음',
+        summary: '법정 기준 사고이력 없음 — 프론트휀더(우) X 단순 교환 1곳뿐이라 수리 영수증만 확인되면 진행할 수 있는 후보입니다.',
         repairs: [
-          { part: '프론트휀더(우)', code: 'X', level: 'ok', note: '단순 외판 볼트 체결 교환 — 주요 골격 영향 없음' }
+          { part: '프론트휀더(우)', code: 'X', category: 'outer', level: 'ok', note: '단순 외판 볼트 체결 교환 — 주요 골격 영향 없음', risk: '휠·서스펜션 얼라인먼트, 인사이드패널 이상 여부' }
         ],
+        leaks: [],
+        warrantyNote: '성능점검일 기준 30일/2,000km 보증 — 보증 유형(보험사보증/매매업자 보증)은 계약서에서 확인',
+        missingFields: [],
         questions: [
-          '프론트휀더(우) 교환 당시 휠·서스펜션 얼라인먼트 점검표가 있나요?',
-          '단순교환 수리 영수증이나 보험 이력 금액을 확인해 볼 수 있을까요?',
-          '소모품(타이어·브레이크 패드) 잔량은 어느 정도 남았나요?'
+          { q: '프론트휀더(우) 교환 당시 휠·서스펜션 얼라인먼트 점검표가 있나요?', why: '외판 교환이라도 휠 위치가 틀어졌는지 확인하는 기준입니다.' },
+          { q: '단순교환 수리 영수증이나 보험 이력 금액을 확인해 볼 수 있을까요?', why: '보험 이력에 사고가 잡히는지 대조하기 위해서입니다.' },
+          { q: '소모품(타이어·브레이크 패드) 잔량은 어느 정도 남았나요?', why: '인도 직후 추가 정비비를 가늠하는 기준입니다.' },
+          { q: '하부 부식이나 용접 자국은 없나요?', why: '외판만 표기되고 하부는 기재되지 않는 경우가 있어 리프트 확인이 필요합니다.' },
+          { q: '계약서 특약에 기록부 외 추가 사고·침수 없음 문구를 넣어 주실 수 있나요?', why: '기록부에 없는 사고가 뒤에 나오면 계약 해제 근거가 됩니다.' }
         ],
-        nego: '기록부는 전반적으로 깔끔하네요. 우측 휀더 단순교환이랑 타이어 마모도 감안해서\n취등록세·매도비 포함 총액으로 조금만 맞춰 주시면 바로 결정하겠습니다.'
+        nego: '기록부는 전반적으로 깔끔하네요. 우측 휀더 단순교환이랑 타이어 마모도 감안해서\n취등록세·매도비 포함 총액으로 조금만 맞춰 주시면 바로 결정하겠습니다.',
+        compareAccident: '없음',
+        compareFrame: '이상 없음',
+        compareOuter: '프론트휀더(우) X',
+        compareLeak: '없음',
+        compareAction: '단순교환 영수증만 확인'
       },
       blur: {
         id: 'blur',
@@ -1127,9 +1215,19 @@
         boneCount: '불가',
         extCount: '불가',
         leak: '불가',
+        accident: '확인 불가',
+        summary: '흐린 캡처본은 결제 전에 0원으로 차단됩니다. 밝은 곳에서 앞·뒷면 원본을 다시 요청하세요.',
         repairs: [],
+        leaks: [],
+        warrantyNote: '',
+        missingFields: [],
         questions: [],
-        nego: ''
+        nego: '',
+        compareAccident: '확인 불가',
+        compareFrame: '판독 불가 (0원 차단)',
+        compareOuter: '판독 불가 (0원 차단)',
+        compareLeak: '판독 불가 (0원 차단)',
+        compareAction: '딜러에게 원본 재요청'
       }
     };
 
@@ -1233,6 +1331,10 @@
     }
 
     function openReport() {
+      if (!currentSample) {
+        toast('먼저 기록부를 선택해 주세요.');
+        return;
+      }
       const chk = document.getElementById('consentChk');
       if (chk && !chk.checked) {
         toast('동의 체크 후 진행해 주세요.');
@@ -1242,31 +1344,39 @@
       switchTab('report');
     }
 
-    function getMemoKey(id, idx) { return `carcheck_v2_${id}_q${idx}`; }
+    function getCheckKey(id, idx) { return `carcheck_v2_${id}_q${idx}_c`; }
+    function escHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
 
     function renderReport() {
       const s = currentSample;
+      if (!s) return;
       const el = document.getElementById('tab-report');
+      const catLabel = { frame: '주요 골격', conditional: '조건부(쿼터·루프·사이드실)', outer: '외판', leak: '누유', other: '기타' };
       const itemsHtml = s.repairs.map(r => `
         <div class="repair-item">
           <div>
-            <div class="part">${r.part}</div>
-            <div class="note">${r.note}</div>
+            <div class="part">${escHtml(r.part)} <span class="badge ${r.level}" style="margin-left:4px;">${escHtml(catLabel[r.category] || '판독')}</span></div>
+            <div class="note">${escHtml(r.note)}</div>
+            ${r.risk ? `<div class="note" style="margin-top:2px;">체크: ${escHtml(r.risk)}</div>` : ''}
           </div>
-          <span class="badge ${r.level}">${r.code}</span>
+          <span class="badge ${r.level}">${escHtml(r.code)}</span>
         </div>
       `).join('');
 
       const qHtml = s.questions.map((q, i) => {
-        const savedCheck = localStorage.getItem(getMemoKey(s.id, i) + '_c') === '1';
-        const savedText = localStorage.getItem(getMemoKey(s.id, i) + '_t') || '';
+        const key = getCheckKey(s.id, i);
+        const savedCheck = localStorage.getItem(key) === '1';
         return `
           <div class="q-item">
             <label class="q-row">
-              <input type="checkbox" ${savedCheck ? 'checked' : ''} onchange="localStorage.setItem('${getMemoKey(s.id, i)}_c', this.checked ? '1' : '0')" />
-              <span>${i + 1}. ${q}</span>
+              <input type="checkbox" ${savedCheck ? 'checked' : ''} onchange="localStorage.setItem('${key}', this.checked ? '1' : '0')" />
+              <span>${i + 1}. ${escHtml(q.q)}</span>
             </label>
-            <input class="q-memo" type="text" placeholder="딜러 답변 한 줄 메모 (자동 저장)" value="${savedText.replace(/"/g, '&quot;')}" oninput="localStorage.setItem('${getMemoKey(s.id, i)}_t', this.value)" />
+            <div class="q-why"><strong>왜 물어봐야 하나</strong> — ${escHtml(q.why)}</div>
           </div>
         `;
       }).join('');
@@ -1274,23 +1384,28 @@
       el.innerHTML = `
         <div class="report-hero">
           <div class="report-hero-left">
-            <img src="${s.img}" alt="${s.name}" />
+            <img src="${s.img}" alt="${escHtml(s.name)}" />
             <div>
-              <h3>${s.name}</h3>
-              <p>${s.sub}</p>
+              <h3>${escHtml(s.name)}</h3>
+              <p>${escHtml(s.sub)}</p>
             </div>
           </div>
-          <span class="badge ${s.grade}">${s.gradeText} · ${s.score}</span>
+          <span class="badge ${s.grade}">${escHtml(s.gradeText)} · ${escHtml(s.score)}</span>
+        </div>
+
+        <div class="report-actions">
+          <button class="btn-primary full-btn" type="button" id="pdfBtn" onclick="downloadReport('pdf', this)">📄 상세 리포트 PDF 다운로드</button>
+          <button class="btn-primary full-btn btn-outline" type="button" id="pngBtn" onclick="downloadReport('png', this)">🖼️ 현장용 요약 이미지(PNG) 저장</button>
         </div>
 
         <div class="section-h">🔍 별지 제82호 기준 판독 내역</div>
         <div class="item-list">${itemsHtml}</div>
 
-        <div class="section-h">💬 딜러 앞 현장 질문 체크리스트 (자동 저장)</div>
+        <div class="section-h">💬 딜러 앞 현장 질문 체크리스트 (확인 포인트 포함)</div>
         <div class="q-list">${qHtml}</div>
 
         <div class="section-h">🤝 복붙용 가격 협상 멘트</div>
-        <div class="nego-box" id="negoBox">${s.nego}</div>
+        <div class="nego-box" id="negoBox">${escHtml(s.nego)}</div>
         <button class="btn-primary full-btn" onclick="copyNego()">협상 멘트 복사하기</button>
         <button class="ghost-btn" onclick="switchTab('compare')">3대 나란히 비교표 보기</button>
       `;
@@ -1311,6 +1426,170 @@
       ta.select();
       try { document.execCommand('copy'); toast('협상 멘트 복사됐어요!'); } catch (e) { toast('문구를 길게 눌러 복사해 주세요.'); }
       ta.remove();
+    }
+
+    function compareItems() {
+      return ['sorento', 'avante', 'blur'].map(key => {
+        const s = SAMPLES[key];
+        return {
+          name: s.name,
+          subtitle: s.sub,
+          grade: s.grade,
+          grade_text: s.gradeText,
+          score: s.score,
+          accident_history: s.compareAccident,
+          frame: s.compareFrame,
+          outer: s.compareOuter,
+          leak: s.compareLeak,
+          action: s.compareAction,
+          summary: s.summary
+        };
+      });
+    }
+
+    function buildSamplePayload(s) {
+      return {
+        mode: 'single',
+        car_name: s.name,
+        subtitle: s.sub,
+        grade: s.grade,
+        grade_text: s.gradeText,
+        score: s.score,
+        accident_history: s.accident,
+        summary: s.summary,
+        frame_count: s.boneCount,
+        outer_count: s.extCount,
+        repairs: s.repairs.map(r => ({ part: r.part, code: r.code, category: r.category, level: r.level, note: r.note, risk: r.risk })),
+        leaks: s.leaks || [],
+        warranty_note: s.warrantyNote || '',
+        missing_fields: s.missingFields || [],
+        questions: s.questions.map(q => ({ q: q.q, why: q.why })),
+        negotiation: s.nego || '',
+        checklist: DEFAULT_CHECKLIST,
+        compare: compareItems()
+      };
+    }
+
+    function filenameFromDisposition(cd, fallback) {
+      const m = /filename\*=UTF-8''([^;]+)/i.exec(cd || '');
+      if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return fallback; } }
+      const m2 = /filename="?([^";]+)"?/i.exec(cd || '');
+      return m2 ? m2[1] : fallback;
+    }
+
+    async function requestAndSave(endpoint, payload, fallbackName, btn, busyText, doneText) {
+      const original = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = busyText; }
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('bad status ' + res.status);
+        const blob = await res.blob();
+        const filename = filenameFromDisposition(res.headers.get('Content-Disposition'), fallbackName);
+        const urlObj = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = urlObj;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(urlObj), 4000);
+        toast(doneText);
+      } catch (e) {
+        toast('파일을 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = original || busyText; }
+      }
+    }
+
+    function downloadReport(kind, btn) {
+      if (!currentSample) { toast('먼저 기록부를 선택해 주세요.'); return; }
+      const payload = buildSamplePayload(currentSample);
+      if (kind === 'pdf') {
+        return requestAndSave('/api/report/pdf', payload, '기록부팩폭_상세리포트.pdf', btn, 'PDF 만드는 중...', '상세 리포트 PDF를 저장했어요.');
+      }
+      return requestAndSave('/api/report/png', payload, '기록부팩폭_요약카드.png', btn, '이미지 만드는 중...', '현장용 요약 이미지를 저장했어요.');
+    }
+
+    function downloadComparePdf(btn) {
+      const payload = {
+        mode: 'compare',
+        car_name: '3대 비교 리포트',
+        subtitle: '후보 3대 나란히 비교 (샘플)',
+        compare: compareItems(),
+        checklist: DEFAULT_CHECKLIST
+      };
+      return requestAndSave('/api/report/pdf', payload, '기록부팩폭_3대비교.pdf', btn, 'PDF 만드는 중...', '3대 비교 PDF를 저장했어요.');
+    }
+
+    async function checkListingUrl() {
+      const input = document.getElementById('urlInput');
+      const box = document.getElementById('urlResult');
+      const btn = document.getElementById('urlCheckBtn');
+      const url = (input.value || '').trim();
+      if (!url) { toast('매물 링크를 붙여넣어 주세요.'); return; }
+      btn.disabled = true;
+      btn.textContent = '확인 중...';
+      try {
+        const res = await fetch('/api/fetch-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) { data = {}; }
+        box.style.display = 'block';
+        if (!res.ok) {
+          box.className = 'url-result err';
+          box.innerHTML = `<div class="url-msg">${escHtml(data.detail || '링크를 확인하지 못했어요. 엔카·KB차차차·케이카·헤이딜러 매물 주소인지 확인해 주세요.')}</div>`;
+          return;
+        }
+        const platform = escHtml(data.platform_label || '매물');
+        const carId = data.car_id ? `매물 번호 ${escHtml(data.car_id)}` : '매물 번호 미확인';
+        const listingUrl = escHtml(data.listing_url || url);
+        if (data.fetched) {
+          box.className = 'url-result ok';
+          box.innerHTML = `
+            <div class="url-badge-row"><span class="badge ok">${platform}</span><span class="url-id">${carId}</span></div>
+            ${data.image ? `<img class="url-thumb" src="${escHtml(data.image)}" alt="매물 썸네일" onerror="this.remove()" />` : ''}
+            <div class="url-title">${escHtml(data.title || platform + ' 매물')}</div>
+            ${data.description ? `<div class="url-desc">${escHtml(data.description)}</div>` : ''}
+            <div class="url-actions">
+              <a class="btn-secondary btn-sm" href="${listingUrl}" target="_blank" rel="noopener">매물·기록부 바로 열기 ↗</a>
+              <button class="btn-secondary btn-sm" type="button" onclick="focusCapture()">기록부 캡처 올리기</button>
+            </div>
+            <div class="url-note">공개 페이지에서 읽은 매물 정보예요. 성능·상태점검기록부 사진을 올리면 기호·누유를 판독해 드려요.</div>
+          `;
+        } else {
+          box.className = 'url-result warn';
+          box.innerHTML = `
+            <div class="url-badge-row"><span class="badge warn">${platform}</span><span class="url-id">${carId}</span></div>
+            <div class="url-title">${platform} 매물 ${data.car_id ? escHtml(data.car_id) : ''}</div>
+            <div class="url-msg">${escHtml(data.reason || '사이트 보안으로 자동 읽기가 막혀 있어요.')} → 매물/기록부 바로 열기 후 캡처를 올려 주세요.</div>
+            <div class="url-actions">
+              <a class="btn-primary btn-sm" href="${listingUrl}" target="_blank" rel="noopener">매물·기록부 바로 열기 ↗</a>
+              <button class="btn-secondary btn-sm" type="button" onclick="focusCapture()">기록부 캡처 올리기</button>
+            </div>
+          `;
+        }
+      } catch (e) {
+        box.style.display = 'block';
+        box.className = 'url-result err';
+        box.innerHTML = `<div class="url-msg">네트워크 오류로 링크를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '링크 확인하기';
+      }
+    }
+
+    function focusCapture() {
+      const drop = document.getElementById('dropzone');
+      if (drop) drop.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const fi = document.getElementById('fileInput');
+      if (fi) fi.click();
     }
 
     document.querySelectorAll('.sample-card').forEach(btn => {

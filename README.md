@@ -2,11 +2,13 @@
 
 ## 파일 구성
 - `rules.py` : 자동차관리법 별지 제82호 기준 **골격/외판 분류 룰 엔진** + 딜러 질문/협상 문장 생성기 (AI 환각 차단)
-- `app.py` : FastAPI 백엔드 (`/api/guard` 0원 가드 · `/api/payment/confirm` 토스페이먼츠 승인 · `/api/analyze` 결제 후 정밀 판독, `detail: "high"` 고정)
+- `app.py` : FastAPI 백엔드 (`/api/guard` 0원 가드 · `/api/payment/confirm` 토스페이먼츠 승인 · `/api/analyze` 결제 후 정밀 판독, `detail: "high"` 고정 · `/api/report/pdf` 상세 리포트 PDF · `/api/report/png` 현장용 요약 카드 PNG · `/api/fetch-url` 엔카·KB차차차·케이카·헤이딜러 매물 URL 확인)
+- `report.py` : ReportLab + Pillow 기반 PDF(A4 2쪽)·PNG(1080×1600) 생성기. 헤드리스 브라우저 없이 Render 무료 플랜(512MB·0.1 CPU)에서 동작하도록 설계
+- `fonts/` : Noto Sans KR 서브셋 3종(Regular/Bold/ExtraBold, SIL OFL 1.1 — `fonts/OFL.txt`). 한글 전체 음절 + 라틴/기호 포함
 
 ## 로컬 테스트
 ```bash
-pip install fastapi uvicorn httpx python-multipart pydantic
+pip install fastapi uvicorn httpx python-multipart pydantic reportlab pillow
 python3 rules.py
 uvicorn app:app --reload
 ```

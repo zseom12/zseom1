@@ -4,7 +4,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY rules.py app.py ./
+COPY rules.py app.py report.py ./
+COPY fonts ./fonts
 COPY web ./web
 
 ENV PORT=8080

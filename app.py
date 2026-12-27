@@ -16,11 +16,16 @@ from collections import defaultdict
 from typing import Dict, List, Optional
 
 import httpx
+from pathlib import Path
+
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from rules import RepairItem, build_dealer_questions, build_negotiation_note, classify_repairs
+
+BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI(title="중고차 기록부 팩폭 API", version="0.1.0")
 app.add_middleware(
@@ -30,6 +35,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.get("/")
+async def serve_home():
+    index_path = BASE_DIR / "web" / "index.html"
+    if index_path.exists():
+        return FileResponse(index_path, media_type="text/html; charset=utf-8")
+    return {"ok": True, "service": "중고차 기록부 팩폭 API"}
 
 
 @app.get("/health")
